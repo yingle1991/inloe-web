@@ -38,3 +38,7 @@ INLOE_API=http://127.0.0.1:8080 npm run dev
 ```bash
 npm run build          # 产出 dist/，由网关或反向代理托管并转发 /api 与 /workbench
 ```
+
+## 部署
+
+采用独立静态部署 + 同源反代（`/api`、`/logout`、`/workbench`），详见 `deploy/README.md`：容器方式 `deploy/Dockerfile`，主机方式用 `deploy/default.conf.template` 渲染 nginx 配置。
