@@ -1,5 +1,15 @@
 :root {
-  --el-color-primary: #1f5eff;
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-3: #5b8cf5;
+  --el-color-primary-light-5: #93b4fa;
+  --el-color-primary-light-7: #c5d7fc;
+  --el-color-primary-light-8: #dbe6fd;
+  --el-color-primary-light-9: #eff4ff;
+  --el-border-radius-base: 8px;
+  --ink: #0f172a;
+  --ink2: #475569;
+  --ink3: #64748b;
+  --line: #e4e9f2;
 }
 
 html,
@@ -10,22 +20,47 @@ body,
 }
 
 body {
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
-  background: #f3f5f9;
-  color: #1f2937;
+  font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  background: #f5f7fb;
+  color: var(--ink);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1;
+}
+
+:where(button, a[href], [tabindex]):focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
 }
 
 .page-card {
   background: #fff;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.page-head {
+  margin-bottom: 16px;
+}
+
+.page-head h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.2px;
+}
+
+.page-head .sub {
+  margin: 4px 0 0;
+  color: var(--ink2);
+  font-size: 12.5px;
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   margin-bottom: 16px;
 }
@@ -35,7 +70,7 @@ body {
 }
 
 .muted {
-  color: #8a94a6;
+  color: var(--ink3);
   font-size: 12px;
 }
 
@@ -46,4 +81,64 @@ body {
 .mono {
   font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 12px;
+}
+
+.version-id {
+  display: inline-block;
+  max-width: 164px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/* Element Plus：统一密度与层级 */
+.el-button {
+  font-weight: 500;
+}
+
+.el-table {
+  --el-table-border-color: #eef2f8;
+  --el-table-header-bg-color: #f8fafd;
+  --el-table-header-text-color: var(--ink3);
+  --el-table-row-hover-bg-color: #fafcff;
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 500;
+  height: 40px;
+}
+
+.el-table .cell {
+  line-height: 1.5;
+}
+
+.el-tag {
+  border-radius: 6px;
+}
+
+.el-card,
+.el-dialog {
+  border-radius: 12px;
+}
+
+.el-pagination {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+@media (max-width: 720px) {
+  .page-card {
+    padding: 14px;
+  }
+
+  .toolbar > .el-select,
+  .toolbar > .el-input {
+    flex: 1 1 100%;
+  }
+
+  .toolbar > .spacer {
+    display: none;
+  }
 }

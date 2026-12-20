@@ -23,6 +23,21 @@ const routes = [
     name: 'coverage',
     component: () => import('../views/CoverageView.vue'),
   },
+  {
+    path: '/agents',
+    name: 'agents',
+    component: () => import('../views/DigitalEmployeesView.vue'),
+  },
+  {
+    path: '/knowledge',
+    name: 'knowledge',
+    component: () => import('../views/KnowledgeView.vue'),
+  },
+  {
+    path: '/videos',
+    name: 'videos',
+    component: () => import('../views/VideoKnowledgeView.vue'),
+  },
   { path: '/:pathMatch(.*)*', redirect: '/checklists' },
 ]
 

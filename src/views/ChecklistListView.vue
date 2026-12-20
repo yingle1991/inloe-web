@@ -12,7 +12,7 @@ import {
   setDefaultProfile,
 } from '../api'
 import { state } from '../store'
-import { formatTime, scopeLabel, scopeTagType } from '../format'
+import { formatAmountRange, formatTime, scopeLabel, scopeTagType } from '../format'
 
 const router = useRouter()
 
@@ -32,6 +32,8 @@ const createForm = reactive({
   scopeLevel: 'ENTERPRISE',
   description: '',
   copyFromId: '',
+  minAmountWan: '',
+  maxAmountWan: '',
 })
 
 const importForm = reactive({
@@ -39,7 +41,25 @@ const importForm = reactive({
   scopeLevel: 'ENTERPRISE',
   format: 'md',
   content: '',
+  minAmountWan: '',
+  maxAmountWan: '',
 })
+
+function parseWan(value, label) {
+  const text = String(value ?? '').trim()
+  if (!text) return null
+  if (!/^\d+(\.\d+)?$/.test(text)) throw new Error(`${label}须为非负数字`)
+  return Number((Number(text) * 10000).toFixed(2))
+}
+
+function amountPayload(form) {
+  const minAmount = parseWan(form.minAmountWan, '金额下限')
+  const maxAmount = parseWan(form.maxAmountWan, '金额上限')
+  if (minAmount !== null && maxAmount !== null && maxAmount <= minAmount) {
+    throw new Error('金额上限必须大于下限')
+  }
+  return { minAmount, maxAmount }
+}
 
 async function load() {
   loading.value = true
@@ -65,7 +85,14 @@ function reset() {
 }
 
 async function openCreate() {
-  Object.assign(createForm, { name: '', scopeLevel: 'ENTERPRISE', description: '', copyFromId: '' })
+  Object.assign(createForm, {
+    name: '',
+    scopeLevel: 'ENTERPRISE',
+    description: '',
+    copyFromId: '',
+    minAmountWan: '',
+    maxAmountWan: '',
+  })
   createVisible.value = true
   try {
     const data = await listProfiles({ page: 1, size: 100 })
@@ -80,6 +107,13 @@ async function submitCreate() {
     ElMessage.warning('请填写清单名称')
     return
   }
+  let range
+  try {
+    range = amountPayload(createForm)
+  } catch (error) {
+    ElMessage.warning(error.message)
+    return
+  }
   submitting.value = true
   try {
     const created = await createProfile({
@@ -87,6 +121,7 @@ async function submitCreate() {
       scopeLevel: createForm.scopeLevel,
       description: createForm.description || null,
       copyFromId: createForm.copyFromId || null,
+      ...range,
     })
     ElMessage.success('已创建清单')
     createVisible.value = false
@@ -99,7 +134,14 @@ async function submitCreate() {
 }
 
 function openImport() {
-  Object.assign(importForm, { name: '', scopeLevel: 'ENTERPRISE', format: 'md', content: '' })
+  Object.assign(importForm, {
+    name: '',
+    scopeLevel: 'ENTERPRISE',
+    format: 'md',
+    content: '',
+    minAmountWan: '',
+    maxAmountWan: '',
+  })
   importVisible.value = true
 }
 
@@ -121,6 +163,13 @@ async function submitImport() {
     ElMessage.warning('请填写名称并选择文件或粘贴内容')
     return
   }
+  let range
+  try {
+    range = amountPayload(importForm)
+  } catch (error) {
+    ElMessage.warning(error.message)
+    return
+  }
   submitting.value = true
   try {
     const created = await importProfile({
@@ -128,6 +177,7 @@ async function submitImport() {
       scopeLevel: importForm.scopeLevel,
       format: importForm.format,
       content: importForm.content,
+      ...range,
     })
     ElMessage.success(`已导入清单（${(created.items || []).length} 条）`)
     importVisible.value = false
@@ -181,6 +231,10 @@ onMounted(load)
 
 <template>
   <div class="page-card">
+    <div class="page-head">
+      <h2>标注清单</h2>
+      <p class="sub">企业 / 集团标注清单的版本、默认清单与条目维护。</p>
+    </div>
     <div class="toolbar">
       <el-select v-model="query.scope" placeholder="清单层级" clearable style="width: 140px">
         <el-option label="集团清单" value="GROUP" />
@@ -206,8 +260,8 @@ onMounted(load)
       </template>
     </div>
 
-    <el-table v-loading="loading" :data="rows" border stripe>
-      <el-table-column label="名称" min-width="200">
+    <el-table v-loading="loading" :data="rows">
+      <el-table-column label="名称" min-width="220">
         <template #default="{ row }">
           <el-link type="primary" @click="openDetail(row)">{{ row.name }}</el-link>
           <el-tag v-if="row.isDefault" size="small" type="success" class="ml">默认</el-tag>
@@ -225,10 +279,17 @@ onMounted(load)
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="草稿条目" width="90" prop="draftCount" />
-      <el-table-column label="当前版本" width="110">
+      <el-table-column label="金额区间（不含税）" width="160">
         <template #default="{ row }">
-          <span class="mono">{{ row.currentVersionId || '未发布' }}</span>
+          {{ formatAmountRange(row.minAmount, row.maxAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="草稿条目" width="90" prop="draftCount" />
+      <el-table-column label="当前版本" width="200">
+        <template #default="{ row }">
+          <span class="mono version-id" :title="row.currentVersionId || ''">
+            {{ row.currentVersionId || '未发布' }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column label="更新时间" width="170">
@@ -284,6 +345,14 @@ onMounted(load)
         <el-form-item label="说明">
           <el-input v-model="createForm.description" type="textarea" :rows="2" maxlength="512" />
         </el-form-item>
+        <el-form-item label="金额区间">
+          <div class="range-inputs">
+            <el-input v-model="createForm.minAmountWan" placeholder="下限不限" style="width: 140px" />
+            <span class="muted">至</span>
+            <el-input v-model="createForm.maxAmountWan" placeholder="上限不限" style="width: 140px" />
+            <span class="muted">万元（不含税）</span>
+          </div>
+        </el-form-item>
         <el-form-item label="复制自">
           <el-select v-model="createForm.copyFromId" clearable placeholder="不复制" style="width: 100%">
             <el-option
@@ -311,6 +380,14 @@ onMounted(load)
             <el-radio value="ENTERPRISE">企业清单</el-radio>
             <el-radio value="GROUP">集团清单</el-radio>
           </el-radio-group>
+        </el-form-item>
+        <el-form-item label="金额区间">
+          <div class="range-inputs">
+            <el-input v-model="importForm.minAmountWan" placeholder="下限不限" style="width: 130px" />
+            <span class="muted">至</span>
+            <el-input v-model="importForm.maxAmountWan" placeholder="上限不限" style="width: 130px" />
+            <span class="muted">万元（不含税）</span>
+          </div>
         </el-form-item>
         <el-form-item label="格式">
           <el-radio-group v-model="importForm.format">
@@ -341,6 +418,18 @@ onMounted(load)
 <style scoped>
 .ml {
   margin-left: 8px;
+}
+
+.range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 12px;
 }
 
 .pager {

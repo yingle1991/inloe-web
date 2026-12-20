@@ -14,5 +14,5 @@ export async function signOut() {
 }
 
 export function roleLabel(role) {
-  return { SUBMITTER: '提交人', APPROVER: '审批人', ADMIN: '管理员' }[role] || role
+  return { SUBMITTER: '提交人', APPROVER: '审批人', ANALYST: '分析员', ADMIN: '管理员' }[role] || role
 }

@@ -19,6 +19,7 @@ import {
 } from '../api'
 import { state } from '../store'
 import {
+  formatAmountRange,
   formatTime,
   scopeLabel,
   scopeTagType,
@@ -41,7 +42,19 @@ const saving = ref(false)
 let tempSeq = 0
 
 const metaVisible = ref(false)
-const metaForm = reactive({ name: '', description: '' })
+const metaForm = reactive({ name: '', description: '', minAmountWan: '', maxAmountWan: '' })
+
+function yuanToWan(value) {
+  if (value === null || value === undefined || value === '') return ''
+  return String(Number(value) / 10000)
+}
+
+function parseWan(value, label) {
+  const text = String(value ?? '').trim()
+  if (!text) return null
+  if (!/^\d+(\.\d+)?$/.test(text)) throw new Error(`${label}须为非负数字`)
+  return Number((Number(text) * 10000).toFixed(2))
+}
 
 const itemVisible = ref(false)
 const itemForm = reactive({
@@ -90,15 +103,31 @@ function openMeta() {
   Object.assign(metaForm, {
     name: profile.value.name,
     description: profile.value.description || '',
+    minAmountWan: yuanToWan(profile.value.minAmount),
+    maxAmountWan: yuanToWan(profile.value.maxAmount),
   })
   metaVisible.value = true
 }
 
 async function saveMeta() {
+  let minAmount
+  let maxAmount
+  try {
+    minAmount = parseWan(metaForm.minAmountWan, '金额下限')
+    maxAmount = parseWan(metaForm.maxAmountWan, '金额上限')
+    if (minAmount !== null && maxAmount !== null && maxAmount <= minAmount) {
+      throw new Error('金额上限必须大于下限')
+    }
+  } catch (error) {
+    ElMessage.warning(error.message)
+    return
+  }
   try {
     profile.value = await updateProfile(profileId, {
       name: metaForm.name.trim(),
       description: metaForm.description || null,
+      minAmount,
+      maxAmount,
     })
     metaVisible.value = false
     ElMessage.success('信息已保存')
@@ -368,7 +397,10 @@ onMounted(load)
           <el-tag size="small" :type="profile.status === 'ACTIVE' ? 'success' : 'info'">
             {{ profile.status === 'ACTIVE' ? '启用' : '停用' }}
           </el-tag>
-          <span class="muted">当前版本：{{ profile.currentVersionId || '未发布' }}</span>
+          <span class="muted">
+            金额区间（不含税）：{{ formatAmountRange(profile.minAmount, profile.maxAmount) }}
+          </span>
+          <span class="muted">当前版本：<span class="mono version-id" :title="profile.currentVersionId || ''">{{ profile.currentVersionId || '未发布' }}</span></span>
           <span class="muted">更新于 {{ formatTime(profile.updatedAt) }}</span>
         </div>
         <p v-if="profile.description" class="desc">{{ profile.description }}</p>
@@ -500,6 +532,15 @@ onMounted(load)
         </el-form-item>
         <el-form-item label="说明">
           <el-input v-model="metaForm.description" type="textarea" :rows="3" maxlength="512" />
+        </el-form-item>
+        <el-form-item label="金额区间">
+          <div class="range-inputs">
+            <el-input v-model="metaForm.minAmountWan" placeholder="下限不限" style="width: 130px" />
+            <span class="muted">至</span>
+            <el-input v-model="metaForm.maxAmountWan" placeholder="上限不限" style="width: 130px" />
+            <span class="muted">万元（不含税）</span>
+          </div>
+          <div class="muted range-tip">左闭右开；下限含、上限不含，留空表示不限。</div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -635,6 +676,18 @@ onMounted(load)
 
 .dirty {
   color: #d03050;
+  font-size: 12px;
+}
+
+.range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.range-tip {
+  margin-top: 4px;
   font-size: 12px;
 }
 </style>

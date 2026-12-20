@@ -2,14 +2,20 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { isReviewer } from './api'
+import { isAnalyst, isReviewer } from './api'
 import { loadUser, roleLabel, signOut, state } from './store'
 
 const route = useRoute()
 const router = useRouter()
 
 const isLoginPage = computed(() => route.name === 'login')
-const activeMenu = computed(() => (route.path.startsWith('/coverage') ? '/coverage' : '/checklists'))
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/videos')) return '/videos'
+  if (route.path.startsWith('/knowledge')) return '/knowledge'
+  if (route.path.startsWith('/agents')) return '/agents'
+  if (route.path.startsWith('/coverage')) return '/coverage'
+  return '/checklists'
+})
 
 onMounted(() => {
   if (!isLoginPage.value && !state.user) {
@@ -43,6 +49,9 @@ async function handleLogout() {
       <el-menu :default-active="activeMenu" mode="horizontal" router class="nav" :ellipsis="false">
         <el-menu-item v-if="isReviewer(state.user)" index="/checklists">标注清单</el-menu-item>
         <el-menu-item index="/coverage">覆盖率看板</el-menu-item>
+        <el-menu-item index="/agents">数字员工</el-menu-item>
+        <el-menu-item index="/videos">视频知识</el-menu-item>
+        <el-menu-item v-if="isAnalyst(state.user)" index="/knowledge">知识库</el-menu-item>
       </el-menu>
 
       <div class="user">
@@ -69,9 +78,14 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   gap: 24px;
+  height: 56px;
   background: #fff;
-  border-bottom: 1px solid #e5e8ef;
+  border-bottom: 1px solid #e4e9f2;
   padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 .brand {
@@ -81,15 +95,18 @@ async function handleLogout() {
 }
 
 .logo {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #1f5eff;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(140deg, #4c86f5, #1238a6);
   color: #fff;
   font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.5px;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.26);
 }
 
 .brand-text {
@@ -98,14 +115,20 @@ async function handleLogout() {
   line-height: 1.2;
 }
 
+.brand-text b {
+  font-size: 14px;
+  letter-spacing: 0.4px;
+}
+
 .brand-text span {
-  font-size: 12px;
-  color: #8a94a6;
+  font-size: 11px;
+  color: #64748b;
 }
 
 .nav {
   border-bottom: none;
   flex: 1;
+  --el-menu-bg-color: transparent;
 }
 
 .user {
@@ -115,13 +138,30 @@ async function handleLogout() {
 }
 
 .user .name {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .main {
   padding: 24px;
-  max-width: 1280px;
+  max-width: 1320px;
   width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+  .header {
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .brand-text span,
+  .user .name {
+    display: none;
+  }
+
+  .main {
+    padding: 14px;
+  }
 }
 </style>

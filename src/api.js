@@ -95,6 +95,14 @@ export function isReviewer(user) {
   return user && (user.role === 'ADMIN' || user.role === 'APPROVER')
 }
 
+export function isAnalyst(user) {
+  return user && (user.role === 'ADMIN' || user.role === 'ANALYST')
+}
+
+export function canRunTask(user) {
+  return user && (user.role === 'ADMIN' || user.role === 'SUBMITTER')
+}
+
 // ---------- 标注清单 ----------
 
 function qs(params) {
@@ -180,10 +188,162 @@ export function clearDefaultProfile(profileId) {
   return request('DELETE', `/api/annotations/${encodeURIComponent(profileId)}/default`)
 }
 
+export function getProjectBinding(projectId) {
+  return request('GET', `/api/annotations/project-bindings/${encodeURIComponent(projectId)}`)
+}
+
+export function setProjectBinding(projectId, profileId) {
+  return request(
+    'PUT',
+    `/api/annotations/project-bindings/${encodeURIComponent(projectId)}`,
+    { profileId },
+  )
+}
+
+export function clearProjectBinding(projectId) {
+  return request(
+    'DELETE',
+    `/api/annotations/project-bindings/${encodeURIComponent(projectId)}`,
+  )
+}
+
 // ---------- 任务与覆盖率 ----------
 
 export function listTasks(params) {
   return request('GET', `/api/tasks${qs(params)}`)
+}
+
+export function createTask(body) {
+  return request('POST', '/api/tasks', body)
+}
+
+export function getTask(taskId) {
+  return request('GET', `/api/tasks/${encodeURIComponent(taskId)}`)
+}
+
+export function cancelTask(taskId) {
+  return request('POST', `/api/tasks/${encodeURIComponent(taskId)}/cancel`)
+}
+
+// ---------- 数字员工 ----------
+
+export function listDigitalEmployees() {
+  return request('GET', '/api/digital-employees')
+}
+
+export function listSolutionSkills(agentProfile) {
+  return request('GET', `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills`)
+}
+
+export function createSolutionSkill(agentProfile, body) {
+  return request('POST', `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills`, body)
+}
+
+export function updateSolutionSkill(agentProfile, skillId, body) {
+  return request(
+    'PUT',
+    `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/${encodeURIComponent(skillId)}`,
+    body,
+  )
+}
+
+export function resetSolutionSkill(agentProfile, skillId) {
+  return request(
+    'POST',
+    `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/${encodeURIComponent(skillId)}/reset`,
+  )
+}
+
+export function deleteSolutionSkill(agentProfile, skillId) {
+  return request(
+    'DELETE',
+    `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/${encodeURIComponent(skillId)}`,
+  )
+}
+
+export function exportSolutionSkills(agentProfile) {
+  return request('GET', `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/export`)
+}
+
+export function importSolutionSkills(agentProfile, packageBody) {
+  return request('POST', `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/import`, packageBody)
+}
+
+export function listSolutionSkillVersions(agentProfile) {
+  return request('GET', `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/versions`)
+}
+
+export function restoreSolutionSkillVersion(agentProfile, versionId) {
+  return request(
+    'POST',
+    `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/versions/${encodeURIComponent(versionId)}/restore`,
+  )
+}
+
+export function getSolutionSkillUsage(agentProfile) {
+  return request('GET', `/api/digital-employees/${encodeURIComponent(agentProfile)}/skills/usage`)
+}
+
+// ---------- 千帆知识库 ----------
+
+export function listKnowledgeBases(params) {
+  return request('GET', `/api/knowledge-bases${qs(params)}`)
+}
+
+export function queryKnowledgeBase(body) {
+  return request('POST', '/api/knowledge-bases/query', body)
+}
+
+// ---------- 视频知识 ----------
+
+export function listVideos(params) {
+  return request('GET', `/api/videos${qs(params)}`)
+}
+
+export function getVideo(assetId) {
+  return request('GET', `/api/videos/${encodeURIComponent(assetId)}`)
+}
+
+export function presignVideoUpload(body) {
+  return request('POST', '/api/videos/uploads', body)
+}
+
+export function completeVideoUpload(assetId) {
+  return request('POST', `/api/videos/${encodeURIComponent(assetId)}/complete`)
+}
+
+export function reprocessVideo(assetId) {
+  return request('POST', `/api/videos/${encodeURIComponent(assetId)}/reprocess`)
+}
+
+export function deleteVideo(assetId) {
+  return request('DELETE', `/api/videos/${encodeURIComponent(assetId)}`)
+}
+
+export function searchVideos(params) {
+  return request('GET', `/api/videos/search${qs(params)}`)
+}
+
+export function saveVideoAnalysis(assetId, body) {
+  return request('PUT', `/api/videos/${encodeURIComponent(assetId)}/analysis`, body)
+}
+
+export function confirmVideoAnalysis(assetId, body) {
+  return request('POST', `/api/videos/${encodeURIComponent(assetId)}/analysis/confirm`, body)
+}
+
+export function kbSyncVideo(assetId, body) {
+  return request('POST', `/api/videos/${encodeURIComponent(assetId)}/kb-sync`, body)
+}
+
+export function downloadVideoKbSync(assetId, syncId) {
+  return download(
+    `/api/videos/${encodeURIComponent(assetId)}/kb-sync/${encodeURIComponent(syncId)}`,
+  )
+}
+
+export function askVideo(assetId, body) {
+  return request('POST', `/api/videos/${encodeURIComponent(assetId)}/qa`, body)
 }
 
 // ---------- 文件下载 ----------

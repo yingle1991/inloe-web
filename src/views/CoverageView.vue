@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { exportCoverageCsv, listTasks } from '../api'
-import { formatTime } from '../format'
+import { formatTime, taskStateLabel, taskTypeLabel } from '../format'
 
 const loading = ref(false)
 const rows = ref([])
@@ -44,9 +44,11 @@ onMounted(load)
 
 <template>
   <div class="page-card">
+    <div class="page-head">
+      <h2>覆盖率看板</h2>
+      <p class="sub">已完成且产出结果的任务；覆盖率卡片与未命中明细在业务工作台查看。</p>
+    </div>
     <div class="toolbar">
-      <h3 style="margin: 0">覆盖率看板</h3>
-      <span class="muted">已完成且产出结果的任务；覆盖率卡片与未命中明细在业务工作台查看。</span>
       <div class="spacer" />
       <el-button @click="load">刷新</el-button>
     </div>
@@ -59,17 +61,19 @@ onMounted(load)
       style="margin-bottom: 16px"
     />
 
-    <el-table v-loading="loading" :data="rows" border stripe>
+    <el-table v-loading="loading" :data="rows">
       <el-table-column label="任务 ID" min-width="260">
         <template #default="{ row }">
           <span class="mono">{{ row.taskId }}</span>
         </template>
       </el-table-column>
       <el-table-column label="项目" width="140" prop="projectId" />
-      <el-table-column label="类型" width="180" prop="taskType" />
+      <el-table-column label="类型" width="180">
+        <template #default="{ row }">{{ taskTypeLabel(row.taskType) }}</template>
+      </el-table-column>
       <el-table-column label="状态" width="110">
         <template #default="{ row }">
-          <el-tag size="small" type="success">{{ row.state }}</el-tag>
+          <el-tag size="small" type="success">{{ taskStateLabel(row.state) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="创建时间" width="170">
