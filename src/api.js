@@ -225,6 +225,52 @@ export function cancelTask(taskId) {
   return request('POST', `/api/tasks/${encodeURIComponent(taskId)}/cancel`)
 }
 
+export function approveTask(taskId, body) {
+  return request('POST', `/api/tasks/${encodeURIComponent(taskId)}/approve`, body)
+}
+
+// ---------- 应用工坊 ----------
+
+export function listApps(params) {
+  return request('GET', `/api/apps${qs(params)}`)
+}
+
+export function getApp(appId) {
+  return request('GET', `/api/apps/${encodeURIComponent(appId)}`)
+}
+
+export function deployApp(appId, body) {
+  return request('POST', `/api/apps/${encodeURIComponent(appId)}/deploy`, body || {})
+}
+
+export function rollbackApp(appId, version) {
+  return request('POST', `/api/apps/${encodeURIComponent(appId)}/rollback`, { version })
+}
+
+export function stopApp(appId) {
+  return request('POST', `/api/apps/${encodeURIComponent(appId)}/stop`)
+}
+
+export function restartApp(appId) {
+  return request('POST', `/api/apps/${encodeURIComponent(appId)}/restart`)
+}
+
+export function deleteApp(appId) {
+  return request('DELETE', `/api/apps/${encodeURIComponent(appId)}`)
+}
+
+export function saveAppAccess(appId, body) {
+  return request('PUT', `/api/apps/${encodeURIComponent(appId)}/access`, body)
+}
+
+export function getAppLogs(appId, tail = 200) {
+  return request('GET', `/api/apps/${encodeURIComponent(appId)}/logs?tail=${encodeURIComponent(tail)}`)
+}
+
+export function setAppBindings(appId, agents) {
+  return request('PUT', `/api/apps/${encodeURIComponent(appId)}/bindings`, { agents })
+}
+
 // ---------- 数字员工 ----------
 
 export function listDigitalEmployees() {
@@ -346,9 +392,190 @@ export function askVideo(assetId, body) {
   return request('POST', `/api/videos/${encodeURIComponent(assetId)}/qa`, body)
 }
 
+// ---------- 用户管理与审计 ----------
+
+export function listAdminUsers() {
+  return request('GET', '/api/admin/users')
+}
+
+export function createAdminUser(body) {
+  return request('POST', '/api/admin/users', body)
+}
+
+export function updateAdminUser(userId, body) {
+  return request('PUT', `/api/admin/users/${encodeURIComponent(userId)}`, body)
+}
+
+export function updateAdminUserStatus(userId, status) {
+  return request('POST', `/api/admin/users/${encodeURIComponent(userId)}/status`, { status })
+}
+
+// ---------- 组织管理 ----------
+
+export function listAdminOrgs() {
+  return request('GET', '/api/admin/orgs')
+}
+
+export function createAdminOrg(body) {
+  return request('POST', '/api/admin/orgs', body)
+}
+
+export function updateAdminOrg(orgId, body) {
+  return request('PUT', `/api/admin/orgs/${encodeURIComponent(orgId)}`, body)
+}
+
+export function deleteAdminOrg(orgId) {
+  return request('DELETE', `/api/admin/orgs/${encodeURIComponent(orgId)}`)
+}
+
+// ---------- 模型配置 ----------
+
+export function listModelProviders() {
+  return request('GET', '/api/model-providers')
+}
+
+export function saveModelProvider(providerId, body) {
+  return request('PUT', `/api/model-providers/${encodeURIComponent(providerId)}`, body)
+}
+
+export function deleteModelProvider(providerId) {
+  return request('DELETE', `/api/model-providers/${encodeURIComponent(providerId)}`)
+}
+
+export function setDefaultModelProvider(providerId) {
+  return request(
+    'POST',
+    `/api/model-providers/${encodeURIComponent(providerId)}/default`,
+  )
+}
+
+export function toggleFallbackModelProvider(providerId) {
+  return request(
+    'POST',
+    `/api/model-providers/${encodeURIComponent(providerId)}/fallback`,
+  )
+}
+
+export function testModelProvider(body) {
+  return request('POST', '/api/model-providers/test', body)
+}
+
+export function getDataCredential() {
+  return request('GET', '/api/data-credential')
+}
+
+export function saveDataCredential(body) {
+  return request('PUT', '/api/data-credential', body)
+}
+
+// ---------- 流程模板 ----------
+
+export function listFlowTemplates() {
+  return request('GET', '/api/bid-eval-flows/templates')
+}
+
+export function getFlowTemplate(templateId) {
+  return request(
+    'GET',
+    `/api/bid-eval-flows/templates/${encodeURIComponent(templateId)}`,
+  )
+}
+
+export function saveFlowTemplate(body) {
+  return request('POST', '/api/bid-eval-flows/templates', body)
+}
+
+export function queryAudit(params) {
+  return request('GET', `/api/audit${qs(params)}`)
+}
+
+export function exportAuditCsv(params) {
+  return download(`/api/audit/export${qs(params)}`, 'X-Audit-Export-Rows')
+}
+
+// ---------- 通知公告（科技部） ----------
+
+export function listMostNotices(params) {
+  return request('GET', `/api/most-notices${qs(params)}`)
+}
+
+export function getMostNotice(id) {
+  return request('GET', `/api/most-notices/${encodeURIComponent(id)}`)
+}
+
+export function getMostNoticeStats() {
+  return request('GET', '/api/most-notices/stats')
+}
+
+export function getMostNoticeSchedule() {
+  return request('GET', '/api/most-notices/schedule')
+}
+
+export function updateMostNoticeSchedule(body) {
+  return request('PUT', '/api/most-notices/schedule', body)
+}
+
+export function startMostNoticeCrawl(body) {
+  return request('POST', '/api/most-notices/crawl', body)
+}
+
+export function listMostNoticeRuns(params) {
+  return request('GET', `/api/most-notices/runs${qs(params)}`)
+}
+
+// ---------- 公开公示网站 ----------
+
+export function listNoticeSites(params) {
+  return request('GET', `/api/notice-sites${qs(params)}`)
+}
+
+export function getNoticeSiteOverview() {
+  return request('GET', '/api/notice-sites/overview')
+}
+
+export function updateNoticeSite(id, body) {
+  return request('PUT', `/api/notice-sites/${encodeURIComponent(id)}`, body)
+}
+
+export function crawlNoticeSite(id, body = {}) {
+  return request('POST', `/api/notice-sites/${encodeURIComponent(id)}/crawl`, body)
+}
+
+export function crawlNoticeSites(body = {}) {
+  return request('POST', '/api/notice-sites/crawl', body)
+}
+
+export function listNoticeSiteRuns(params) {
+  return request('GET', `/api/notice-sites/runs${qs(params)}`)
+}
+
+export function listNoticeSiteArticles(params) {
+  return request('GET', `/api/notice-sites/articles${qs(params)}`)
+}
+
+export function getNoticeSiteArticle(id) {
+  return request('GET', `/api/notice-sites/articles/${encodeURIComponent(id)}`)
+}
+
+export function getNoticeArticleClassifyStatus() {
+  return request('GET', '/api/notice-sites/articles/classify/status')
+}
+
+export function classifyNoticeArticles(body = {}) {
+  return request('POST', '/api/notice-sites/articles/classify', body)
+}
+
+export function getNoticeSiteSchedule() {
+  return request('GET', '/api/notice-sites/schedule')
+}
+
+export function updateNoticeSiteSchedule(body) {
+  return request('PUT', '/api/notice-sites/schedule', body)
+}
+
 // ---------- 文件下载 ----------
 
-export async function download(url) {
+export async function download(url, rowsHeader = 'X-Coverage-Rows') {
   const res = await fetch(url, { credentials: 'include' })
   if (!res.ok) throw await parseError(res)
   const blob = await res.blob()
@@ -362,7 +589,7 @@ export async function download(url) {
   anchor.click()
   anchor.remove()
   URL.revokeObjectURL(href)
-  return res.headers.get('X-Coverage-Rows')
+  return res.headers.get(rowsHeader)
 }
 
 export function exportProfileFile(profileId, { version, format } = {}) {

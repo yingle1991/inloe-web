@@ -44,17 +44,41 @@ export function versionStatusType(status) {
   )
 }
 
+const TASK_TYPE_LABELS = {
+  BID_DOCUMENT_ANALYSIS: '招标文件分析',
+  'bid-document-analysis': '招标文件分析',
+  BID_DOMAIN_REVIEW: '招采域复核',
+  'bid-domain-review': '招采域复核',
+  BID_ASK: '招采问数',
+  'bid-ask': '招采问数',
+  'sol-ecommerce-after-sales-assistant': '电商售后客服助手',
+  'sol-education-course-consultant-assistant': '教育培训课程顾问助手',
+  'sol-finance-tax-compliance-assistant': '财税合规助手',
+  'sol-hr-employee-service-assistant': 'HR 员工服务与人才数据助手',
+  'sol-legal-contract-assistant': '企业法律合同审查助手',
+  'sol-manufacturing-quality-assistant': '制造质量管理助手',
+  'sol-medical-in-hospital-service-assistant': '医疗院内服务助手',
+  'sol-park-government-service-assistant': '政企园区办事助手',
+  'sol-property-service-assistant': '物业服务助手',
+  'sol-sales-enablement-assistant': '销售作战助手',
+  'sol-info-company-ops-manager-assistant': '数科/信息公司经理经营分析助手',
+  'sol-gov-notice-assistant': '科技部通知公告助手',
+}
+
 export function taskTypeLabel(type) {
-  return (
-    {
-      BID_DOCUMENT_ANALYSIS: '招标文件分析',
-      'bid-document-analysis': '招标文件分析',
-      BID_DOMAIN_REVIEW: '招采域复核',
-      'bid-domain-review': '招采域复核',
-      BID_ASK: '招采问数',
-      'bid-ask': '招采问数',
-    }[type] || type
-  )
+  if (TASK_TYPE_LABELS[type]) return TASK_TYPE_LABELS[type]
+  if (typeof type === 'string' && type.startsWith('sol-')) return '行业方案数字员工'
+  return type
+}
+
+export function isGeneralTask(task) {
+  if (!task) return false
+  const type = task.taskType || task.agentProfile || ''
+  return task.projectId === 'general' || String(type).startsWith('sol-')
+}
+
+export function taskProjectLabel(task) {
+  return isGeneralTask(task) ? '通用任务' : task?.projectId || '—'
 }
 
 export function taskStateLabel(state) {

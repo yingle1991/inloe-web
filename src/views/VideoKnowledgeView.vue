@@ -44,10 +44,10 @@ const CHUNK_KIND_LABELS = {
 }
 const SOURCE_LABELS = {
   SUBTITLE: '字幕文件',
+  SIDECAR: '字幕文件',
   ASR: '语音识别',
   OCR: '画面文字识别',
   VLM: '画面理解',
-  MOCK: '演示模拟',
   FFMPEG: '抽帧',
 }
 const KB_MODE_LABELS = {
@@ -91,7 +91,8 @@ function statusLabel(value) {
 }
 
 function sourceLabel(value) {
-  return SOURCE_LABELS[value] || value || '—'
+  if (!value || value === 'MOCK') return ''
+  return SOURCE_LABELS[value] || value
 }
 
 function fmtClock(ms) {
@@ -200,9 +201,77 @@ function onFileRemove() {
 
 async function sha256Hex(file) {
   const buffer = await file.arrayBuffer()
-  const digest = await crypto.subtle.digest('SHA-256', buffer)
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
+  const subtle = globalThis.crypto?.subtle
+  if (subtle?.digest) {
+    const digest = await subtle.digest('SHA-256', buffer)
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+  }
+  return sha256FallbackHex(new Uint8Array(buffer))
+}
+
+// 非 HTTPS/非 localhost 页面没有 crypto.subtle，上传哈希改走纯 JS 实现
+const SHA256_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+])
+
+function sha256FallbackHex(bytes) {
+  const h = new Uint32Array([
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ])
+  const paddedLength = ((bytes.length + 9 + 63) >> 6) << 6
+  const padded = new Uint8Array(paddedLength)
+  padded.set(bytes)
+  padded[bytes.length] = 0x80
+  const view = new DataView(padded.buffer)
+  const bitLength = bytes.length * 8
+  view.setUint32(paddedLength - 8, Math.floor(bitLength / 0x100000000), false)
+  view.setUint32(paddedLength - 4, bitLength >>> 0, false)
+  const w = new Uint32Array(64)
+  for (let offset = 0; offset < paddedLength; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false)
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3)
+      const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10)
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0
+    }
+    let [a, b, c, d, e, f, g, hh] = h
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))
+      const ch = (e & f) ^ (~e & g)
+      const temp1 = (hh + S1 + ch + SHA256_K[i] + w[i]) >>> 0
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))
+      const maj = (a & b) ^ (a & c) ^ (b & c)
+      const temp2 = (S0 + maj) >>> 0
+      hh = g
+      g = f
+      f = e
+      e = (d + temp1) >>> 0
+      d = c
+      c = b
+      b = a
+      a = (temp1 + temp2) >>> 0
+    }
+    h[0] = (h[0] + a) >>> 0
+    h[1] = (h[1] + b) >>> 0
+    h[2] = (h[2] + c) >>> 0
+    h[3] = (h[3] + d) >>> 0
+    h[4] = (h[4] + e) >>> 0
+    h[5] = (h[5] + f) >>> 0
+    h[6] = (h[6] + g) >>> 0
+    h[7] = (h[7] + hh) >>> 0
+  }
+  return Array.from(h)
+    .map((x) => x.toString(16).padStart(8, '0'))
     .join('')
 }
 
@@ -824,7 +893,7 @@ onBeforeUnmount(() => {
         type="info"
         :closable="false"
         show-icon
-        title="支持 mp4 / mov / mkv / webm / avi / flv / wmv / mpeg / ts / 3gp；上传后自动进入解析队列。未配置字幕/语音识别/画面识别服务时会明确降级为演示模拟并标注来源。"
+        title="支持 mp4 / mov / mkv / webm / avi / flv / wmv / mpeg / ts / 3gp；上传后自动进入解析队列。解析使用真实的字幕/语音识别/画面识别服务，服务不可用时将提示解析失败，不会生成模拟内容。"
         style="margin-bottom: 14px"
       />
       <el-form label-width="76px" label-position="right">
@@ -1135,7 +1204,7 @@ onBeforeUnmount(() => {
                   <div class="transcript-content">
                     <div class="transcript-meta">
                       <el-tag v-if="seg.speaker" size="small" effect="plain">{{ seg.speaker }}</el-tag>
-                      <el-tag size="small" type="info" effect="plain">{{ sourceLabel(seg.source) }}</el-tag>
+                      <el-tag v-if="sourceLabel(seg.source)" size="small" type="info" effect="plain">{{ sourceLabel(seg.source) }}</el-tag>
                     </div>
                     <div class="transcript-text">{{ seg.text }}</div>
                   </div>
@@ -1160,7 +1229,7 @@ onBeforeUnmount(() => {
                   <div class="keyframe-body">
                     <div class="keyframe-meta">
                       <el-tag size="small" effect="plain">{{ kf.sceneLabel || '关键帧' }}</el-tag>
-                      <el-tag size="small" type="info" effect="plain">{{ sourceLabel(kf.source) }}</el-tag>
+                      <el-tag v-if="sourceLabel(kf.source)" size="small" type="info" effect="plain">{{ sourceLabel(kf.source) }}</el-tag>
                     </div>
                     <p v-if="kf.caption" class="keyframe-caption">{{ kf.caption }}</p>
                     <p v-if="kf.ocrText" class="keyframe-ocr">画面文字：{{ kf.ocrText }}</p>
@@ -1457,7 +1526,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px 14px;
-  background: #fbfdff;
+  background: #FFFFFF;
 }
 
 .clickable {
@@ -1511,7 +1580,7 @@ onBeforeUnmount(() => {
   margin-top: 8px;
   line-height: 1.7;
   font-size: 13px;
-  color: #1e293b;
+  color: #0F1115;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -1520,8 +1589,8 @@ onBeforeUnmount(() => {
   display: inline-block;
   padding: 1px 7px;
   border-radius: 5px;
-  background: #eef2ff;
-  color: #3730a3;
+  background: #EBEEF2;
+  color: #3A3D42;
   font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: nowrap;
@@ -1578,7 +1647,7 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 860px;
   margin: 0 auto;
-  background: #0f172a;
+  background: #0F1115;
   border-radius: 10px;
   overflow: hidden;
   aspect-ratio: 16 / 9;
@@ -1634,7 +1703,7 @@ onBeforeUnmount(() => {
   margin: 0;
   line-height: 1.8;
   font-size: 13.5px;
-  background: #f8fafc;
+  background: #F9FAFB;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 10px 12px;
@@ -1723,7 +1792,7 @@ onBeforeUnmount(() => {
   padding-left: 18px;
   font-size: 12.5px;
   line-height: 1.7;
-  color: #334155;
+  color: #3A3D42;
 }
 
 .quiz-answer {
@@ -1761,7 +1830,7 @@ onBeforeUnmount(() => {
 .transcript-text {
   font-size: 13px;
   line-height: 1.7;
-  color: #1e293b;
+  color: #0F1115;
 }
 
 .keyframe-grid {
@@ -1785,7 +1854,7 @@ onBeforeUnmount(() => {
 .keyframe-thumb {
   position: relative;
   height: 140px;
-  background: #0f172a;
+  background: #0F1115;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1825,7 +1894,7 @@ onBeforeUnmount(() => {
 
 .keyframe-caption {
   margin: 0 0 4px;
-  color: #1e293b;
+  color: #0F1115;
 }
 
 .keyframe-ocr {
@@ -1839,7 +1908,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px 14px;
-  background: #fbfdff;
+  background: #FFFFFF;
   cursor: pointer;
 }
 
@@ -1867,7 +1936,7 @@ onBeforeUnmount(() => {
   line-height: 1.75;
   white-space: pre-wrap;
   word-break: break-word;
-  color: #1e293b;
+  color: #0F1115;
 }
 
 .chunk-foot {
@@ -1917,7 +1986,7 @@ onBeforeUnmount(() => {
   line-height: 1.8;
   font-size: 13.5px;
   white-space: pre-wrap;
-  color: #0f172a;
+  color: #0F1115;
 }
 
 .kb-form {

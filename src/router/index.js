@@ -29,6 +29,11 @@ const routes = [
     component: () => import('../views/DigitalEmployeesView.vue'),
   },
   {
+    path: '/app-workshop',
+    name: 'app-workshop',
+    component: () => import('../views/AppWorkshopView.vue'),
+  },
+  {
     path: '/knowledge',
     name: 'knowledge',
     component: () => import('../views/KnowledgeView.vue'),
@@ -37,6 +42,41 @@ const routes = [
     path: '/videos',
     name: 'videos',
     component: () => import('../views/VideoKnowledgeView.vue'),
+  },
+  {
+    path: '/orgs',
+    name: 'orgs',
+    component: () => import('../views/OrgManagementView.vue'),
+  },
+  {
+    path: '/users',
+    name: 'users',
+    component: () => import('../views/UserManagementView.vue'),
+  },
+  {
+    path: '/models',
+    name: 'models',
+    component: () => import('../views/ModelProvidersView.vue'),
+  },
+  {
+    path: '/flow-templates',
+    name: 'flow-templates',
+    component: () => import('../views/FlowTemplatesView.vue'),
+  },
+  {
+    path: '/most-notices',
+    name: 'most-notices',
+    component: () => import('../views/MostNoticesView.vue'),
+  },
+  {
+    path: '/notice-sites',
+    name: 'notice-sites',
+    component: () => import('../views/NoticeSitesView.vue'),
+  },
+  {
+    path: '/audit',
+    name: 'audit',
+    component: () => import('../views/AuditLogView.vue'),
   },
   { path: '/:pathMatch(.*)*', redirect: '/checklists' },
 ]

@@ -1,15 +1,36 @@
 :root {
-  --el-color-primary: #2563eb;
-  --el-color-primary-light-3: #5b8cf5;
-  --el-color-primary-light-5: #93b4fa;
-  --el-color-primary-light-7: #c5d7fc;
-  --el-color-primary-light-8: #dbe6fd;
-  --el-color-primary-light-9: #eff4ff;
+  --el-color-primary: #0f1115;
+  --el-color-primary-light-3: #43454a;
+  --el-color-primary-light-5: #6b6f75;
+  --el-color-primary-light-7: #a2a6ab;
+  --el-color-primary-light-8: #c9ccd0;
+  --el-color-primary-light-9: #f1f3f5;
+  --el-color-primary-dark-2: #000000;
   --el-border-radius-base: 8px;
-  --ink: #0f172a;
-  --ink2: #475569;
-  --ink3: #64748b;
-  --line: #e4e9f2;
+  --el-border-color: #d7deea;
+  --el-border-color-light: #e2e7f0;
+  --el-border-color-lighter: #eef0f3;
+  --el-fill-color-light: #f9fafb;
+  --el-fill-color-lighter: #f9fafb;
+  --el-fill-color-blank: #ffffff;
+  --el-text-color-primary: #0f1115;
+  --el-text-color-regular: #3a3d42;
+  --el-text-color-secondary: #61666b;
+  --el-text-color-placeholder: #9aa4b2;
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f5f6f8;
+  --ink: #0f1115;
+  --ink2: #61666b;
+  --ink3: #81858c;
+  --line: #e2e7f0;
+  --el-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 html,
@@ -20,25 +41,26 @@ body,
 }
 
 body {
-  font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
-  background: #f5f7fb;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: #f5f6f8;
   color: var(--ink);
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'tnum' 1;
 }
 
 :where(button, a[href], [tabindex]):focus-visible {
-  outline: 2px solid var(--el-color-primary);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 .page-card {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 20px 22px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(15, 17, 21, 0.04);
 }
 
 .page-head {
@@ -75,11 +97,11 @@ body {
 }
 
 .danger-text {
-  color: #d03050;
+  color: #d13b55;
 }
 
 .mono {
-  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 12px;
 }
 
@@ -92,16 +114,31 @@ body {
   vertical-align: bottom;
 }
 
-/* Element Plus：统一密度与层级 */
+/* Element Plus：统一中性色板、密度与层级 */
 .el-button {
   font-weight: 500;
+  border-radius: 9px;
+}
+
+.el-button--primary {
+  --el-button-hover-bg-color: #43454a;
+  --el-button-hover-border-color: #43454a;
+  --el-button-active-bg-color: #000;
+  --el-button-active-border-color: #000;
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: 8px;
 }
 
 .el-table {
-  --el-table-border-color: #eef2f8;
-  --el-table-header-bg-color: #f8fafd;
-  --el-table-header-text-color: var(--ink3);
-  --el-table-row-hover-bg-color: #fafcff;
+  --el-table-border-color: #eef0f3;
+  --el-table-header-bg-color: #f9fafb;
+  --el-table-header-text-color: #81858c;
+  --el-table-row-hover-bg-color: #f9fafb;
+  --el-table-tr-bg-color: #fff;
   font-size: 13px;
 }
 
@@ -120,7 +157,12 @@ body {
 
 .el-card,
 .el-dialog {
-  border-radius: 12px;
+  border-radius: 16px;
+  border-color: var(--line);
+}
+
+.el-card {
+  box-shadow: 0 1px 2px rgba(15, 17, 21, 0.04);
 }
 
 .el-pagination {

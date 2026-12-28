@@ -81,80 +81,110 @@ async function submit() {
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  background-color: #f5f7fb;
-  background-image:
-    radial-gradient(900px 420px at 15% -10%, #dde7fb 0%, rgba(245, 247, 251, 0) 60%),
-    radial-gradient(700px 380px at 105% 108%, #e8eefb 0%, rgba(245, 247, 251, 0) 55%),
-    linear-gradient(rgba(37, 99, 235, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 99, 235, 0.035) 1px, transparent 1px);
-  background-size: auto, auto, 28px 28px, 28px 28px;
+  background: #f5f6f8;
 }
 
 .login-card {
-  width: 412px;
+  width: 400px;
   max-width: 100%;
   box-sizing: border-box;
   background: #fff;
-  border: 1px solid #e4e9f2;
+  border: 1px solid #e2e7f0;
   border-radius: 16px;
-  padding: 32px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 24px 60px rgba(15, 23, 42, 0.12);
+  padding: 36px 32px 28px;
+  box-shadow: 0 12px 40px #0f111514;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 22px;
+  gap: 12px;
 }
 
 .logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(140deg, #4c86f5, #1238a6);
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  flex: 0 0 48px;
+  background: #0f1115;
   color: #fff;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 16px;
   letter-spacing: 0.5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+}
+
+.brand b {
+  font-size: 15px;
+  letter-spacing: 0.2px;
+  color: #0f1115;
+}
+
+.brand .muted {
+  font-size: 12px;
+  color: #61666b;
+  margin-top: 2px;
 }
 
 h2 {
-  margin: 0 0 6px;
-  font-size: 21px;
-  letter-spacing: -0.2px;
+  margin: 24px 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #0f1115;
 }
 
 p.muted {
-  font-size: 12px;
-  line-height: 1.7;
-  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #697386;
+  margin: 0 0 26px;
+}
+
+.login-card :deep(.el-form-item) {
+  margin-bottom: 16px;
 }
 
 .login-card :deep(.el-form-item__label) {
-  color: #475569;
-  font-size: 12px;
+  color: #0f1115;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  line-height: 1.4;
 }
 
 .login-card :deep(.el-input__wrapper) {
   min-height: 40px;
-  border-radius: 9px;
+  border-radius: 8px;
+  padding: 1px 11px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #d7deea inset;
+}
+
+.login-card :deep(.el-input__wrapper.is-focus) {
+  box-shadow: 0 0 0 1px #0f1115 inset, 0 0 0 3px #0f11152e;
+}
+
+.login-card :deep(.el-input__inner) {
+  color: #0f1115;
+  font-size: 14px;
 }
 
 .submit {
   width: 100%;
   height: 40px;
-  margin-top: 6px;
+  margin-top: 8px;
   border-radius: 9px;
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 14px;
 }
 
-.foot {
-  margin-top: 18px;
-  font-size: 11px;
+.login-card p.muted.foot {
+  margin: 20px 0 0;
+  font-size: 12px;
+  color: #9aa4b2;
+  text-align: center;
 }
 </style>

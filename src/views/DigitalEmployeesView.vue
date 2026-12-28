@@ -500,11 +500,14 @@ async function submitTask() {
   stopPolling()
   try {
     const user = session.user
+    const profile = selected.value
+    const generalTask = profile.family === 'solution' || profile.domain === 'general'
     const created = await createTask({
       tenantId: user.tenantId,
-      projectId: user.projectId,
-      taskType: taskTypeFor(selected.value),
-      agentProfile: selected.value.agentProfile,
+      // 行业方案数字员工属于通用域，不绑定招采项目
+      ...(generalTask ? {} : { projectId: user.projectId }),
+      taskType: taskTypeFor(profile),
+      agentProfile: profile.agentProfile,
       clientRequestId: newRequestId(),
       input: { requirements: text },
       context: { approvalRequired: false },
@@ -1062,6 +1065,9 @@ onBeforeUnmount(stopPolling)
             <div class="dialog-sub">
               {{ selected.industry || selected.role || '标准招采数字员工' }} ·
               <span class="mono">{{ selected.agentProfile }}</span>
+              <template v-if="selected.family === 'solution' || selected.domain === 'general'">
+                · 通用任务（不绑定招采项目）
+              </template>
             </div>
           </div>
         </div>
@@ -1172,9 +1178,19 @@ onBeforeUnmount(stopPolling)
               <span class="task-label">任务</span>
               <span class="mono task-id">{{ task.taskId }}</span>
             </div>
-            <el-tag :type="stateTagType(task.state)" effect="dark">
-              {{ taskStateLabel(task.state) }}
-            </el-tag>
+            <div class="task-head-actions">
+              <a
+                class="workbench-link"
+                :href="`/workbench/tasks/${encodeURIComponent(task.taskId)}`"
+                target="_blank"
+                rel="noopener"
+              >
+                在业务工作台查看
+              </a>
+              <el-tag :type="stateTagType(task.state)" effect="dark">
+                {{ taskStateLabel(task.state) }}
+              </el-tag>
+            </div>
           </div>
 
           <div v-if="isActive" class="task-progress">
@@ -1607,8 +1623,8 @@ onBeforeUnmount(stopPolling)
   justify-content: space-between;
   gap: 24px;
   background:
-    radial-gradient(circle at 92% 12%, rgba(37, 99, 235, 0.12), transparent 34%),
-    linear-gradient(135deg, #ffffff 0%, #f7faff 100%);
+    radial-gradient(circle at 92% 12%, rgba(15,17,21,0.06), transparent 34%),
+    linear-gradient(135deg, #ffffff 0%, #F9FAFB 100%);
 }
 
 .eyebrow {
@@ -1674,8 +1690,8 @@ onBeforeUnmount(stopPolling)
   padding: 4px;
   gap: 2px;
   border-radius: 10px;
-  background: #f1f5fb;
-  border: 1px solid #e6edf7;
+  background: #F1F3F5;
+  border: 1px solid #E2E7F0;
 }
 
 .family-tab {
@@ -1708,7 +1724,7 @@ onBeforeUnmount(stopPolling)
 .family-tab.active {
   background: #fff;
   color: var(--el-color-primary);
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 2px 6px rgba(15,17,21,0.06);
 }
 
 .family-tab.active span {
@@ -1740,8 +1756,8 @@ onBeforeUnmount(stopPolling)
 
 .agent-card:hover,
 .agent-card:focus-visible {
-  border-color: #bfd3fb;
-  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.1);
+  border-color: #D7DCE3;
+  box-shadow: 0 10px 26px rgba(15,17,21,0.06);
   transform: translateY(-1px);
   outline: none;
 }
@@ -1841,16 +1857,16 @@ onBeforeUnmount(stopPolling)
   gap: 4px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #f5f8fd;
-  border: 1px solid #e8eef9;
-  color: #334155;
+  background: #F9FAFB;
+  border: 1px solid #E2E7F0;
+  color: #3A3D42;
   font-size: 11.5px;
   line-height: 1.45;
 }
 
 .skill-pill.disabled {
   opacity: 0.62;
-  background: #f8fafc;
+  background: #F9FAFB;
   border-style: dashed;
 }
 
@@ -1908,7 +1924,7 @@ onBeforeUnmount(stopPolling)
   border: 1px solid var(--line);
   border-radius: 11px;
   padding: 12px;
-  background: #fbfdff;
+  background: #FFFFFF;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1951,7 +1967,7 @@ onBeforeUnmount(stopPolling)
 }
 
 .skill-version-row {
-  border: 1px solid #e4ecf8;
+  border: 1px solid #E2E7F0;
   border-radius: 9px;
   padding: 8px 10px;
   background: #fff;
@@ -2012,7 +2028,7 @@ onBeforeUnmount(stopPolling)
 }
 
 .skill-admin-card.disabled {
-  background: #f9fafc;
+  background: #F9FAFB;
 }
 
 .skill-admin-top {
@@ -2037,9 +2053,9 @@ onBeforeUnmount(stopPolling)
 
 .skill-call-name {
   font-size: 11.5px;
-  color: #1d4ed8;
-  background: #eef4ff;
-  border: 1px solid #dbe6fb;
+  color: #0F1115;
+  background: #EBEEF2;
+  border: 1px solid #EBEEF2;
   border-radius: 6px;
   padding: 2px 7px;
 }
@@ -2108,7 +2124,7 @@ onBeforeUnmount(stopPolling)
   gap: 8px;
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px dashed #e8eef8;
+  border-top: 1px dashed #E2E7F0;
 }
 
 .foot-actions {
@@ -2189,9 +2205,9 @@ onBeforeUnmount(stopPolling)
 }
 
 .question-chip {
-  border: 1px solid #dbe6fb;
-  background: #f7faff;
-  color: #1d4ed8;
+  border: 1px solid #EBEEF2;
+  background: #F9FAFB;
+  color: #0F1115;
   border-radius: 999px;
   padding: 5px 11px;
   font-size: 12px;
@@ -2200,15 +2216,15 @@ onBeforeUnmount(stopPolling)
 }
 
 .question-chip:hover {
-  background: #eef4ff;
-  border-color: #b9cff8;
+  background: #EBEEF2;
+  border-color: #D7DCE3;
 }
 
 .run-block {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px;
-  background: #fbfdff;
+  background: #FFFFFF;
 }
 
 .run-head {
@@ -2248,6 +2264,24 @@ onBeforeUnmount(stopPolling)
   gap: 12px;
 }
 
+.task-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.workbench-link {
+  font-size: 12px;
+  color: #0F1115;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.workbench-link:hover {
+  text-decoration: underline;
+}
+
 .task-id-wrap {
   display: flex;
   align-items: center;
@@ -2274,7 +2308,7 @@ onBeforeUnmount(stopPolling)
   padding: 9px 10px;
   border-radius: 8px;
   background: #f4f8ff;
-  color: #1d4ed8;
+  color: #0F1115;
   font-size: 12.5px;
 }
 
@@ -2282,21 +2316,21 @@ onBeforeUnmount(stopPolling)
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #2563eb;
-  box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+  background: #0F1115;
+  box-shadow: 0 0 0 0 rgba(15,17,21,0.16);
   animation: pulse 1.4s infinite;
   flex-shrink: 0;
 }
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+    box-shadow: 0 0 0 0 rgba(15,17,21,0.16);
   }
   70% {
-    box-shadow: 0 0 0 7px rgba(37, 99, 235, 0);
+    box-shadow: 0 0 0 7px rgba(15,17,21,0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+    box-shadow: 0 0 0 0 rgba(15,17,21,0);
   }
 }
 
@@ -2332,12 +2366,12 @@ onBeforeUnmount(stopPolling)
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 11px 12px;
-  background: #fbfdff;
+  background: #FFFFFF;
 }
 
 .result-card.summary-card {
   background: #f4f8ff;
-  border-color: #dbe7fd;
+  border-color: #EBEEF2;
 }
 
 .result-card.issues-card {
@@ -2357,7 +2391,7 @@ onBeforeUnmount(stopPolling)
   margin: 0;
   white-space: pre-wrap;
   line-height: 1.7;
-  color: #1e293b;
+  color: #0F1115;
   font-size: 13px;
 }
 
@@ -2365,7 +2399,7 @@ onBeforeUnmount(stopPolling)
 .result-card ul {
   margin: 0;
   padding-left: 18px;
-  color: #1e293b;
+  color: #0F1115;
   font-size: 13px;
   line-height: 1.75;
 }
@@ -2384,16 +2418,16 @@ onBeforeUnmount(stopPolling)
   font-size: 12px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #eef4ff;
-  color: #1d4ed8;
-  border: 1px solid #dbe6fb;
+  background: #EBEEF2;
+  color: #0F1115;
+  border: 1px solid #EBEEF2;
 }
 
 .result-json {
   margin: 0;
   padding: 12px;
   border-radius: 9px;
-  background: #0f172a;
+  background: #0F1115;
   color: #e2e8f0;
   font-size: 11.5px;
   line-height: 1.6;
@@ -2421,7 +2455,7 @@ onBeforeUnmount(stopPolling)
 }
 
 .ask-citation {
-  border: 1px solid #e3ebf7;
+  border: 1px solid #E2E7F0;
   border-radius: 8px;
   padding: 8px 10px;
   background: #fff;
@@ -2438,15 +2472,15 @@ onBeforeUnmount(stopPolling)
   font-size: 11.5px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #eef4ff;
-  color: #1d4ed8;
-  border: 1px solid #dbe6fb;
+  background: #EBEEF2;
+  color: #0F1115;
+  border: 1px solid #EBEEF2;
 }
 
 .ask-citation-title {
   font-size: 13px;
   font-weight: 600;
-  color: #1e293b;
+  color: #0F1115;
 }
 
 .ask-citation-locator {
@@ -2458,19 +2492,19 @@ onBeforeUnmount(stopPolling)
 .ask-citation-quote {
   margin: 6px 0 0;
   padding: 6px 9px;
-  border-left: 3px solid #bfd3f7;
+  border-left: 3px solid #D7DCE3;
   border-radius: 0 6px 6px 0;
-  background: #f6f9ff;
+  background: #F9FAFB;
   font-size: 12.5px;
   line-height: 1.65;
-  color: #334155;
+  color: #3A3D42;
   white-space: pre-wrap;
 }
 
 .ask-citation-id {
   margin-top: 5px;
   font-size: 11.5px;
-  color: #64748b;
+  color: #81858C;
   word-break: break-all;
 }
 
@@ -2488,8 +2522,8 @@ onBeforeUnmount(stopPolling)
   font-size: 12px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: #334155;
+  background: #F1F3F5;
+  color: #3A3D42;
 }
 
 .tool-chip {

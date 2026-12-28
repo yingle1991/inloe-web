@@ -663,7 +663,7 @@ onMounted(load)
 
 .desc {
   margin: 10px 0 0;
-  color: #4b5563;
+  color: #61666B;
 }
 
 .head-actions {

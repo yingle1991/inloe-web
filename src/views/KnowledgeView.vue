@@ -333,7 +333,7 @@ onMounted(loadBases)
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px 16px;
-  background: #fbfdff;
+  background: #FFFFFF;
 }
 
 .chunk-head {
@@ -385,7 +385,7 @@ onMounted(loadBases)
   white-space: pre-wrap;
   word-break: break-word;
   line-height: 1.75;
-  color: #1e293b;
+  color: #0F1115;
   font-size: 13.5px;
 }
 

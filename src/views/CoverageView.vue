@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { exportCoverageCsv, listTasks } from '../api'
-import { formatTime, taskStateLabel, taskTypeLabel } from '../format'
+import { formatTime, isGeneralTask, taskProjectLabel, taskStateLabel, taskTypeLabel } from '../format'
 
 const loading = ref(false)
 const rows = ref([])
@@ -67,7 +67,9 @@ onMounted(load)
           <span class="mono">{{ row.taskId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="项目" width="140" prop="projectId" />
+      <el-table-column label="项目 / 任务域" width="150">
+        <template #default="{ row }">{{ taskProjectLabel(row) }}</template>
+      </el-table-column>
       <el-table-column label="类型" width="180">
         <template #default="{ row }">{{ taskTypeLabel(row.taskType) }}</template>
       </el-table-column>
@@ -82,8 +84,15 @@ onMounted(load)
       <el-table-column label="创建人" width="200" show-overflow-tooltip prop="creator" />
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openWorkbench(row)">查看覆盖率</el-button>
-          <el-button link :disabled="row.resultAvailable === false" @click="exportCsv(row)">
+          <el-button link type="primary" @click="openWorkbench(row)">
+            {{ isGeneralTask(row) ? '查看任务详情' : '查看覆盖率' }}
+          </el-button>
+          <el-button
+            v-if="!isGeneralTask(row)"
+            link
+            :disabled="row.resultAvailable === false"
+            @click="exportCsv(row)"
+          >
             导出 CSV
           </el-button>
         </template>
