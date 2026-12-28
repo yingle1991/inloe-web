@@ -5,13 +5,19 @@ import {
   classifyNoticeArticles,
   crawlNoticeSite,
   crawlNoticeSites,
+  createNoticePushTarget,
+  deleteNoticePushTarget,
   getNoticeArticleClassifyStatus,
+  getNoticeArticlePushStatus,
+  getNoticePushConfig,
   getNoticeSiteArticle,
   getNoticeSiteOverview,
   isAdmin,
   listNoticeSiteArticles,
   listNoticeSiteRuns,
   listNoticeSites,
+  pushNoticeArticles,
+  updateNoticePushTarget,
   updateNoticeSite,
   updateNoticeSiteSchedule,
 } from '../api'
@@ -392,6 +398,9 @@ const classifyStatus = ref({
   message: '',
   error: null,
   finishedAt: null,
+  endpointUrl: '',
+  endpointSource: '',
+  tokenConfigured: true,
 })
 const classifyLoading = ref(false)
 let classifyPollTimer = null
@@ -538,6 +547,271 @@ async function startClassify() {
     ElMessage.error(error.message)
   } finally {
     classifyLoading.value = false
+  }
+}
+
+// ---------- 资讯推送 ----------
+
+const pushStatus = ref({
+  configured: false,
+  running: false,
+  total: 0,
+  processed: 0,
+  succeeded: 0,
+  failed: 0,
+  message: '',
+  error: null,
+  finishedAt: null,
+  tokenConfigured: true,
+  targets: [],
+})
+const pushLoading = ref(false)
+let pushPollTimer = null
+
+const pushTargets = computed(() => pushStatus.value.targets || [])
+const enabledPushTargets = computed(() =>
+  pushTargets.value.filter((t) => t.enabled && t.configured),
+)
+const hasAnyPushed = computed(() =>
+  pushTargets.value.some((t) => Number(t.pushedDocuments || 0) > 0),
+)
+
+const pushPercent = computed(() => {
+  const s = pushStatus.value
+  if (!s.total) return s.running ? 0 : 100
+  return Math.min(100, Math.round((s.processed / s.total) * 100))
+})
+
+function targetPercent(t) {
+  if (!t.total) return t.running ? 0 : 100
+  return Math.min(100, Math.round((t.processed / t.total) * 100))
+}
+
+const pushSummary = computed(() => {
+  const s = pushStatus.value
+  const targets = s.targets || []
+  const enabled = targets.filter((t) => t.enabled && t.configured)
+  const base = `资讯推送：共 ${targets.length} 个目标（启用 ${enabled.length} 个）`
+  if (s.tokenConfigured === false) return `${base} · 未配置推送令牌`
+  if (!targets.length) return `${base} · 未配置推送目标`
+  if (!enabled.length) return `${base} · 没有启用的推送目标`
+  if (s.running) return `${base} · ${s.message || `正在推送 ${s.processed}/${s.total} 条文档`}`
+  if (s.finishedAt && s.message) return `${base} · ${s.message}`
+  return base
+})
+
+function targetSummary(t) {
+  return `已推送 ${Number(t.pushedArticles || 0).toLocaleString()} / ${Number(
+    t.eligibleArticles || 0,
+  ).toLocaleString()} 篇（${Number(t.pushedDocuments || 0).toLocaleString()} 条分类记录）`
+}
+
+function targetStatusText(t) {
+  if (t.running) return t.message || `正在推送 ${t.processed}/${t.total} 条文档`
+  if (t.finishedAt && t.message) return t.message
+  if (t.failedDocuments > 0) return `有 ${t.failedDocuments} 条失败记录可重新推送`
+  return ''
+}
+
+// ---------- 推送目标配置 ----------
+
+const pushConfigDialog = ref(false)
+const pushConfigLoading = ref(false)
+const pushConfigMeta = reactive({ tokenConfigured: true })
+const configTargets = ref([])
+const targetFormVisible = ref(false)
+const targetSaving = ref(false)
+const targetForm = reactive({ id: null, name: '', endpointUrl: '', enabled: true })
+
+function applyPushConfig(data) {
+  const targets = data?.targets || []
+  configTargets.value = targets
+  pushConfigMeta.tokenConfigured = data?.tokenConfigured !== false
+  pushStatus.value = {
+    ...pushStatus.value,
+    tokenConfigured: data?.tokenConfigured !== false,
+    configured: data?.tokenConfigured !== false && targets.some((t) => t.enabled && t.configured),
+    endpointUrl: data?.endpointUrl || targets[0]?.endpointUrl || '',
+    endpointSource: data?.source || targets[0]?.source || '',
+  }
+}
+
+async function openPushConfig() {
+  pushConfigDialog.value = true
+  pushConfigLoading.value = true
+  targetFormVisible.value = false
+  try {
+    const data = await getNoticePushConfig()
+    applyPushConfig(data)
+  } catch (error) {
+    ElMessage.error(error.message)
+  } finally {
+    pushConfigLoading.value = false
+  }
+}
+
+function startCreateTarget() {
+  Object.assign(targetForm, { id: null, name: '', endpointUrl: '', enabled: true })
+  targetFormVisible.value = true
+}
+
+function startEditTarget(t) {
+  Object.assign(targetForm, {
+    id: t.id,
+    name: t.name || '',
+    endpointUrl: t.endpointUrl || '',
+    enabled: t.enabled !== false,
+  })
+  targetFormVisible.value = true
+}
+
+function cancelTargetForm() {
+  targetFormVisible.value = false
+}
+
+async function saveTarget() {
+  const name = targetForm.name.trim()
+  const endpointUrl = targetForm.endpointUrl.trim()
+  if (!name) {
+    ElMessage.warning('请填写推送目标名称')
+    return
+  }
+  if (!endpointUrl) {
+    ElMessage.warning('请填写推送端点地址')
+    return
+  }
+  if (!/^https?:\/\//i.test(endpointUrl)) {
+    ElMessage.warning('推送端点地址需以 http:// 或 https:// 开头')
+    return
+  }
+  targetSaving.value = true
+  try {
+    const payload = { name, endpointUrl, enabled: targetForm.enabled }
+    const saved = targetForm.id
+      ? await updateNoticePushTarget(targetForm.id, payload)
+      : await createNoticePushTarget(payload)
+    applyPushConfig(saved)
+    targetFormVisible.value = false
+    ElMessage.success(targetForm.id ? '推送目标已更新，后续推送立即生效' : '推送目标已新增，后续推送立即生效')
+    await loadPushStatus(true)
+  } catch (error) {
+    ElMessage.error(error.message)
+  } finally {
+    targetSaving.value = false
+  }
+}
+
+async function toggleTarget(t) {
+  try {
+    const saved = await updateNoticePushTarget(t.id, { enabled: !t.enabled })
+    applyPushConfig(saved)
+    ElMessage.success(t.enabled ? '推送目标已停用' : '推送目标已启用')
+    await loadPushStatus(true)
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
+}
+
+async function removeTarget(t) {
+  try {
+    await ElMessageBox.confirm(
+      `确认删除推送目标“${t.name}”？已推送记录会保留，重新添加相同端点后仍可继续增量推送。`,
+      '删除推送目标',
+      { confirmButtonText: '确认删除', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  try {
+    const saved = await deleteNoticePushTarget(t.id)
+    applyPushConfig(saved)
+    if (targetForm.id === t.id) targetFormVisible.value = false
+    ElMessage.success('推送目标已删除')
+    await loadPushStatus(true)
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
+}
+
+async function loadPushStatus(silent = true) {
+  try {
+    const data = await getNoticeArticlePushStatus()
+    pushStatus.value = { ...pushStatus.value, ...(data || {}) }
+    if (data?.running) startPushPolling()
+    else stopPushPolling()
+    return data
+  } catch (error) {
+    if (!silent) ElMessage.error(error.message)
+    return null
+  }
+}
+
+function stopPushPolling() {
+  if (pushPollTimer) {
+    clearInterval(pushPollTimer)
+    pushPollTimer = null
+  }
+}
+
+function startPushPolling() {
+  if (pushPollTimer) return
+  pushPollTimer = setInterval(async () => {
+    const data = await loadPushStatus(true)
+    if (data && !data.running) {
+      stopPushPolling()
+      if (data.failed > 0) {
+        ElMessage.warning(data.message || `资讯推送完成：成功 ${data.succeeded} 条，失败 ${data.failed} 条`)
+      } else {
+        ElMessage.success(data.message || `资讯推送完成：共 ${data.succeeded} 条文档`)
+      }
+      await Promise.all([loadPushStatus(true), loadOverview(true)])
+    }
+  }, 1500)
+}
+
+async function startPush(force = false, target = null) {
+  if (!admin.value || pushStatus.value.running) return
+  if (pushStatus.value.tokenConfigured === false) {
+    ElMessage.warning('未配置资讯推送令牌，请联系管理员配置环境变量后重试')
+    return
+  }
+  if (!target && !enabledPushTargets.value.length) {
+    ElMessage.warning('没有启用的推送目标，请先在“推送配置”中维护')
+    return
+  }
+  if (target && (!target.enabled || !target.configured)) {
+    ElMessage.warning('该推送目标已停用或未配置端点')
+    return
+  }
+  const label = target ? `目标“${target.name}”` : '全部启用目标'
+  try {
+    await ElMessageBox.confirm(
+      force
+        ? `将忽略已推送记录，把全部带正文的资讯重新推送到${label}。是否继续？`
+        : `将把尚未推送或内容有变化的 AI 分类记录增量推送到${label}；已成功且内容未变化的记录会自动跳过。是否继续？`,
+      force ? '全量重推资讯' : '推送资讯',
+      { confirmButtonText: force ? '确认重推' : '开始推送', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  pushLoading.value = true
+  try {
+    const body = { force }
+    if (target) body.targetId = target.targetId
+    const data = await pushNoticeArticles(body)
+    pushStatus.value = { ...pushStatus.value, ...(data || {}) }
+    if (data?.running) {
+      ElMessage.success('已开始推送资讯，可在状态栏查看实时进度')
+      startPushPolling()
+    } else {
+      ElMessage.info(data?.message || '没有待推送内容')
+      await loadPushStatus(true)
+    }
+  } catch (error) {
+    ElMessage.error(error.message)
+  } finally {
+    pushLoading.value = false
   }
 }
 
@@ -705,6 +979,7 @@ async function refreshAll() {
     loadRuns(true),
     loadSiteOptions(),
     loadClassifyStatus(true),
+    loadPushStatus(true),
   ])
   syncPolling()
 }
@@ -713,6 +988,7 @@ watch(activeTab, (tab) => {
   if (tab === 'articles') {
     loadArticles(true)
     loadClassifyStatus(true)
+    loadPushStatus(true)
   }
   if (tab === 'runs') loadRuns(true)
   if (tab === 'sites') loadSites(true)
@@ -727,13 +1003,14 @@ onMounted(async () => {
     }
   }
   await Promise.all([loadOverview(), loadSites(), loadRuns(), loadSiteOptions()])
-  await Promise.all([loadArticles(true), loadClassifyStatus(true)])
+  await Promise.all([loadArticles(true), loadClassifyStatus(true), loadPushStatus(true)])
   syncPolling()
 })
 
 onBeforeUnmount(() => {
   stopPolling()
   stopClassifyPolling()
+  stopPushPolling()
 })
 </script>
 
@@ -823,6 +1100,7 @@ onBeforeUnmount(() => {
       <el-button type="primary" :loading="overviewLoading" @click="refreshAll">刷新数据</el-button>
       <div class="spacer" />
       <template v-if="admin">
+        <el-button @click="openPushConfig">推送配置</el-button>
         <el-button @click="openSchedule">定时配置</el-button>
         <el-button
           type="primary"
@@ -1117,6 +1395,22 @@ onBeforeUnmount(() => {
           >
             {{ classifyStatus.running ? 'AI识别中…' : 'AI识别分类' }}
           </el-button>
+          <el-button
+            type="primary"
+            plain
+            :loading="pushLoading || pushStatus.running"
+            :disabled="!admin || !pushStatus.configured"
+            :title="
+              pushStatus.configured
+                ? ''
+                : pushStatus.tokenConfigured === false
+                  ? '未配置推送令牌（INLOE_NOTICE_PUSH_TOKEN）'
+                  : '未配置推送端点，请先在“推送配置”中维护'
+            "
+            @click="startPush(false)"
+          >
+            {{ pushStatus.running ? '推送中…' : '推送资讯' }}
+          </el-button>
         </div>
 
         <div class="classify-strip" :class="{ running: classifyStatus.running }">
@@ -1134,6 +1428,113 @@ onBeforeUnmount(() => {
           <span v-if="classifyStatus.error" class="danger-text classify-error" :title="classifyStatus.error">
             {{ classifyStatus.error }}
           </span>
+        </div>
+
+        <div class="classify-strip push-strip" :class="{ running: pushStatus.running }">
+          <span class="classify-dot" />
+          <span class="classify-text">{{ pushSummary }}</span>
+          <div v-if="pushStatus.running" class="classify-progress">
+            <el-progress
+              :percentage="pushPercent"
+              :stroke-width="6"
+              :show-text="false"
+              :status="pushStatus.failed ? 'warning' : undefined"
+            />
+            <span class="mono muted">{{ pushPercent }}%</span>
+          </div>
+          <span class="muted push-endpoint">
+            启用目标 <span class="mono">{{ enabledPushTargets.length }} / {{ pushTargets.length }}</span>
+          </span>
+          <el-button
+            v-if="admin"
+            link
+            type="primary"
+            size="small"
+            @click="openPushConfig"
+          >
+            推送配置
+          </el-button>
+          <el-button
+            v-if="admin && hasAnyPushed && !pushStatus.running"
+            link
+            type="primary"
+            size="small"
+            :loading="pushLoading"
+            :disabled="!enabledPushTargets.length || pushStatus.tokenConfigured === false"
+            @click="startPush(true)"
+          >
+            全量重推
+          </el-button>
+          <span v-if="pushStatus.error" class="danger-text classify-error" :title="pushStatus.error">
+            {{ pushStatus.error }}
+          </span>
+        </div>
+
+        <div v-if="pushTargets.length" class="push-target-list">
+          <div
+            v-for="t in pushTargets"
+            :key="t.targetId"
+            class="push-target-row"
+            :class="{ running: t.running, disabled: !t.enabled }"
+          >
+            <div class="push-target-main">
+              <div class="push-target-head">
+                <span class="push-target-name">{{ t.name }}</span>
+                <el-tag size="small" :type="t.enabled ? 'success' : 'info'" effect="plain">
+                  {{ t.enabled ? '启用' : '已停用' }}
+                </el-tag>
+                <span class="muted mono push-target-url" :title="t.endpointUrl">{{ t.endpointUrl }}</span>
+              </div>
+              <div class="push-target-meta muted">
+                <span>{{ targetSummary(t) }}</span>
+                <span v-if="targetStatusText(t)"> · {{ targetStatusText(t) }}</span>
+              </div>
+              <div v-if="t.running" class="classify-progress push-target-progress">
+                <el-progress
+                  :percentage="targetPercent(t)"
+                  :stroke-width="6"
+                  :show-text="false"
+                  :status="t.failed ? 'warning' : undefined"
+                />
+                <span class="mono muted">{{ targetPercent(t) }}%</span>
+              </div>
+              <span v-if="t.error" class="danger-text classify-error" :title="t.error">
+                {{ t.error }}
+              </span>
+            </div>
+            <div v-if="admin" class="push-target-actions">
+              <el-button
+                link
+                type="primary"
+                size="small"
+                :disabled="
+                  !t.enabled ||
+                  !t.configured ||
+                  pushStatus.tokenConfigured === false ||
+                  pushStatus.running ||
+                  pushLoading
+                "
+                @click="startPush(false, t)"
+              >
+                增量推送
+              </el-button>
+              <el-button
+                link
+                type="warning"
+                size="small"
+                :disabled="
+                  !t.enabled ||
+                  !t.configured ||
+                  pushStatus.tokenConfigured === false ||
+                  pushStatus.running ||
+                  pushLoading
+                "
+                @click="startPush(true, t)"
+              >
+                全量重推
+              </el-button>
+            </div>
+          </div>
         </div>
 
         <el-table
@@ -1405,6 +1806,128 @@ onBeforeUnmount(() => {
       <el-button type="primary" :loading="batchSubmitting" @click="submitBatch">
         开始爬取
       </el-button>
+    </template>
+  </el-dialog>
+
+  <el-dialog
+    v-model="pushConfigDialog"
+    title="推送目标配置"
+    width="780px"
+    :close-on-click-modal="false"
+  >
+    <div v-loading="pushConfigLoading" class="schedule-form">
+      <div class="next-run">
+        <span class="meta-label">推送令牌</span>
+        <el-tag
+          size="small"
+          :type="pushConfigMeta.tokenConfigured ? 'success' : 'danger'"
+          effect="plain"
+        >
+          {{ pushConfigMeta.tokenConfigured ? '已配置（INLOE_NOTICE_PUSH_TOKEN）' : '未配置' }}
+        </el-tag>
+        <span class="muted">
+          令牌为敏感凭据，仅从服务端环境变量注入、由所有推送目标共用，不在页面展示或修改。
+        </span>
+      </div>
+      <div class="push-config-toolbar">
+        <div class="muted">
+          每个目标独立记录增量指纹，按“文章 + AI分类标签”跳过已成功且内容未变化的记录；只填
+          <span class="mono">http://主机:端口</span> 时会自动补全
+          <span class="mono">/api/admin/documents/bulk</span>。保存后立即生效，无需重启服务。
+        </div>
+        <el-button type="primary" plain size="small" :disabled="targetFormVisible" @click="startCreateTarget">
+          新增目标
+        </el-button>
+      </div>
+      <el-table :data="configTargets" size="small" class="push-target-table">
+        <el-table-column label="目标名称" min-width="120">
+          <template #default="{ row }">
+            <span>{{ row.name }}</span>
+            <el-tag
+              v-if="row.source === 'ENVIRONMENT'"
+              size="small"
+              type="warning"
+              effect="plain"
+              class="push-env-tag"
+            >
+              环境变量默认
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="端点地址（PUT documents/bulk）" min-width="250">
+          <template #default="{ row }">
+            <span class="mono push-target-url" :title="row.endpointUrl">{{ row.endpointUrl }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="84">
+          <template #default="{ row }">
+            <el-tag size="small" :type="row.enabled ? 'success' : 'info'" effect="plain">
+              {{ row.enabled ? '启用' : '已停用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="最近修改" width="160">
+          <template #default="{ row }">
+            <span class="muted">{{ dash(row.updatedAt) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="150" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" size="small" @click="startEditTarget(row)">编辑</el-button>
+            <el-button link type="primary" size="small" @click="toggleTarget(row)">
+              {{ row.enabled ? '停用' : '启用' }}
+            </el-button>
+            <el-button
+              v-if="configTargets.length > 1"
+              link
+              type="danger"
+              size="small"
+              @click="removeTarget(row)"
+            >
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div v-if="targetFormVisible" class="push-target-form">
+        <div class="push-target-form-title">
+          {{ targetForm.id ? '编辑推送目标' : '新增推送目标' }}
+        </div>
+        <div class="form-row">
+          <div class="form-label">目标名称</div>
+          <el-input
+            v-model="targetForm.name"
+            maxlength="128"
+            clearable
+            placeholder="例如：集团门户文档库"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-label">推送端点（PUT documents/bulk）</div>
+          <el-input
+            v-model="targetForm.endpointUrl"
+            maxlength="512"
+            clearable
+            class="mono"
+            placeholder="http://192.168.1.252:3000/api/admin/documents/bulk"
+            @keyup.enter="saveTarget"
+          />
+        </div>
+        <div class="form-row switch-row">
+          <div class="form-label">参与全部推送</div>
+          <el-switch v-model="targetForm.enabled" />
+          <span class="muted">停用后不参与“推送资讯 / 全量重推”，仍可单独管理</span>
+        </div>
+        <div class="push-target-form-actions">
+          <el-button size="small" @click="cancelTargetForm">取消</el-button>
+          <el-button size="small" type="primary" :loading="targetSaving" @click="saveTarget">
+            {{ targetForm.id ? '保存修改' : '新增目标' }}
+          </el-button>
+        </div>
+      </div>
+    </div>
+    <template #footer>
+      <el-button @click="pushConfigDialog = false">关闭</el-button>
     </template>
   </el-dialog>
 
@@ -1897,6 +2420,135 @@ onBeforeUnmount(() => {
 .classify-strip.running {
   border-color: #b7ebc6;
   background: #f0fdf4;
+}
+
+.push-strip.running {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.push-endpoint {
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.push-target-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.push-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #eef0f3;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.push-target-row.running {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+}
+
+.push-target-row.disabled {
+  background: #f9fafb;
+  opacity: 0.78;
+}
+
+.push-target-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.push-target-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.push-target-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.push-target-url {
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.push-target-meta {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.push-target-progress {
+  max-width: 360px;
+}
+
+.push-target-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.push-config-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.push-target-table {
+  margin-bottom: 12px;
+}
+
+.push-env-tag {
+  margin-left: 6px;
+}
+
+.push-target-form {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.push-target-form-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.push-target-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.push-strip.running .classify-dot {
+  background: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16);
 }
 
 .classify-dot {

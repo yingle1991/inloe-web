@@ -565,6 +565,34 @@ export function classifyNoticeArticles(body = {}) {
   return request('POST', '/api/notice-sites/articles/classify', body)
 }
 
+export function getNoticeArticlePushStatus() {
+  return request('GET', '/api/notice-sites/articles/push/status')
+}
+
+export function pushNoticeArticles(body = {}) {
+  return request('POST', '/api/notice-sites/articles/push', body)
+}
+
+export function getNoticePushConfig() {
+  return request('GET', '/api/notice-sites/push/config')
+}
+
+export function updateNoticePushConfig(body = {}) {
+  return request('PUT', '/api/notice-sites/push/config', body)
+}
+
+export function createNoticePushTarget(body = {}) {
+  return request('POST', '/api/notice-sites/push/targets', body)
+}
+
+export function updateNoticePushTarget(id, body = {}) {
+  return request('PUT', `/api/notice-sites/push/targets/${encodeURIComponent(id)}`, body)
+}
+
+export function deleteNoticePushTarget(id) {
+  return request('DELETE', `/api/notice-sites/push/targets/${encodeURIComponent(id)}`)
+}
+
 export function getNoticeSiteSchedule() {
   return request('GET', '/api/notice-sites/schedule')
 }
