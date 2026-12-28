@@ -19,7 +19,6 @@ const activeMenu = computed(() => {
   if (route.path.startsWith('/users')) return '/users'
   if (route.path.startsWith('/models')) return '/models'
   if (route.path.startsWith('/flow-templates')) return '/flow-templates'
-  if (route.path.startsWith('/most-notices')) return '/most-notices'
   if (route.path.startsWith('/notice-sites')) return '/notice-sites'
   if (route.path.startsWith('/audit')) return '/audit'
   return '/checklists'
@@ -36,7 +35,6 @@ const MENU_TITLES = {
   '/users': '用户管理',
   '/models': '模型配置',
   '/flow-templates': '流程模板',
-  '/most-notices': '通知公告',
   '/notice-sites': '公开公示网站',
   '/audit': '审计日志',
 }
@@ -77,7 +75,6 @@ async function handleLogout() {
         <el-menu-item index="/agents">数字员工</el-menu-item>
         <el-menu-item index="/app-workshop">应用工坊</el-menu-item>
         <el-menu-item index="/videos">视频知识</el-menu-item>
-        <el-menu-item index="/most-notices">通知公告</el-menu-item>
         <el-menu-item index="/notice-sites">公开公示</el-menu-item>
         <el-menu-item v-if="isAnalyst(state.user)" index="/knowledge">知识库</el-menu-item>
         <div v-if="isAdmin(state.user)" class="nav-sep" />

@@ -64,11 +64,6 @@ const routes = [
     component: () => import('../views/FlowTemplatesView.vue'),
   },
   {
-    path: '/most-notices',
-    name: 'most-notices',
-    component: () => import('../views/MostNoticesView.vue'),
-  },
-  {
     path: '/notice-sites',
     name: 'notice-sites',
     component: () => import('../views/NoticeSitesView.vue'),

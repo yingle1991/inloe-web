@@ -493,36 +493,6 @@ export function exportAuditCsv(params) {
   return download(`/api/audit/export${qs(params)}`, 'X-Audit-Export-Rows')
 }
 
-// ---------- 通知公告（科技部） ----------
-
-export function listMostNotices(params) {
-  return request('GET', `/api/most-notices${qs(params)}`)
-}
-
-export function getMostNotice(id) {
-  return request('GET', `/api/most-notices/${encodeURIComponent(id)}`)
-}
-
-export function getMostNoticeStats() {
-  return request('GET', '/api/most-notices/stats')
-}
-
-export function getMostNoticeSchedule() {
-  return request('GET', '/api/most-notices/schedule')
-}
-
-export function updateMostNoticeSchedule(body) {
-  return request('PUT', '/api/most-notices/schedule', body)
-}
-
-export function startMostNoticeCrawl(body) {
-  return request('POST', '/api/most-notices/crawl', body)
-}
-
-export function listMostNoticeRuns(params) {
-  return request('GET', `/api/most-notices/runs${qs(params)}`)
-}
-
 // ---------- 公开公示网站 ----------
 
 export function listNoticeSites(params) {
