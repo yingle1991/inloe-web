@@ -9,6 +9,13 @@ const route = useRoute()
 const router = useRouter()
 
 const isLoginPage = computed(() => route.name === 'login')
+const isBarePage = computed(() => isLoginPage.value || route.meta.layout === 'bare')
+const isBizPage = computed(() => route.meta.layout === 'biz')
+const bizActive = computed(() => {
+  if (route.path.startsWith('/workbench/reviews/new')) return '/workbench/reviews/new'
+  if (route.path.startsWith('/workbench/reviews')) return '/workbench/reviews'
+  return '/workbench'
+})
 const activeMenu = computed(() => {
   if (route.path.startsWith('/videos')) return '/videos'
   if (route.path.startsWith('/knowledge')) return '/knowledge'
@@ -20,6 +27,8 @@ const activeMenu = computed(() => {
   if (route.path.startsWith('/models')) return '/models'
   if (route.path.startsWith('/flow-templates')) return '/flow-templates'
   if (route.path.startsWith('/notice-sites')) return '/notice-sites'
+  if (route.path.startsWith('/issuer/rules')) return '/issuer/rules'
+  if (route.path.startsWith('/issuer/audit')) return '/issuer/audit'
   if (route.path.startsWith('/audit')) return '/audit'
   return '/checklists'
 })
@@ -37,6 +46,8 @@ const MENU_TITLES = {
   '/flow-templates': '流程模板',
   '/notice-sites': '公开公示网站',
   '/audit': '审计日志',
+  '/issuer/rules': '审查规则库',
+  '/issuer/audit': '审查轨迹',
 }
 const activeTitle = computed(() => MENU_TITLES[activeMenu.value] || 'INLOE')
 
@@ -57,7 +68,35 @@ async function handleLogout() {
 </script>
 
 <template>
-  <router-view v-if="isLoginPage" />
+  <router-view v-if="isBarePage" />
+
+  <div v-else-if="isBizPage" class="biz-layout">
+    <header class="biz-header">
+      <div class="brand">
+        <div class="logo">IN</div>
+        <div class="brand-text">
+          <b>INLOE 业务工作台</b>
+          <span>招标侧事前审查</span>
+        </div>
+      </div>
+      <nav class="biz-nav">
+        <router-link to="/workbench" :class="{ active: bizActive === '/workbench' }">工作台首页</router-link>
+        <router-link to="/workbench/reviews" :class="{ active: bizActive === '/workbench/reviews' }">我的审查</router-link>
+        <router-link to="/workbench/reviews/new" :class="{ active: bizActive === '/workbench/reviews/new' }">新建审查</router-link>
+      </nav>
+      <div class="user">
+        <template v-if="state.user">
+          <span class="name">{{ state.user.displayName }}</span>
+          <el-tag size="small" type="info">{{ roleLabel(state.user.role) }}</el-tag>
+          <el-button link type="primary" @click="router.push('/entry?stay=1')">切换入口</el-button>
+          <el-button link type="primary" @click="handleLogout">退出</el-button>
+        </template>
+      </div>
+    </header>
+    <main class="main biz-main">
+      <router-view />
+    </main>
+  </div>
 
   <el-container v-else class="layout">
     <el-aside class="sidebar" width="216px">
@@ -72,6 +111,9 @@ async function handleLogout() {
       <el-menu :default-active="activeMenu" router class="nav">
         <el-menu-item v-if="isReviewer(state.user)" index="/checklists">标注清单</el-menu-item>
         <el-menu-item index="/coverage">覆盖率看板</el-menu-item>
+        <el-menu-item index="/workbench">业务工作台</el-menu-item>
+        <el-menu-item index="/issuer/rules">审查规则库</el-menu-item>
+        <el-menu-item index="/issuer/audit">审查轨迹</el-menu-item>
         <el-menu-item index="/agents">数字员工</el-menu-item>
         <el-menu-item index="/app-workshop">应用工坊</el-menu-item>
         <el-menu-item index="/videos">视频知识</el-menu-item>
@@ -259,6 +301,15 @@ async function handleLogout() {
   margin: 0 auto;
   box-sizing: border-box;
 }
+
+.biz-layout { min-height: 100vh; background: #f5f6f8; }
+.biz-header { display: flex; align-items: center; gap: 28px; height: 56px; background: #fff; border-bottom: 1px solid #e2e7f0; padding: 0 24px; position: sticky; top: 0; z-index: 20; }
+.biz-header .brand { height: auto; padding: 0; border-bottom: none; }
+.biz-nav { display: flex; gap: 4px; flex: 1; }
+.biz-nav a { color: #61666b; text-decoration: none; font-size: 13.5px; padding: 8px 12px; border-radius: 10px; }
+.biz-nav a:hover { background: #f1f3f5; color: #0f1115; }
+.biz-nav a.active { background: #f1f3f5; color: #0f1115; font-weight: 600; }
+.biz-main { max-width: 1320px; margin: 0 auto; }
 
 @media (max-width: 760px) {
   .layout {

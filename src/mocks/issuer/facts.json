@@ -1,0 +1,83 @@
+{
+  "runId": "run_001_r1",
+  "facts": [
+    {
+      "field": "procurementMethod",
+      "label": "采购方式",
+      "value": "公开招标",
+      "confidence": "high",
+      "source": "METADATA",
+      "evidenceLocator": "上传表单",
+      "corrected": false
+    },
+    {
+      "field": "budgetAmount",
+      "label": "预算金额",
+      "value": "500 万元",
+      "confidence": "high",
+      "source": "METADATA",
+      "evidenceLocator": "上传表单",
+      "corrected": false
+    },
+    {
+      "field": "bidBondRatio",
+      "label": "投标保证金比例",
+      "value": "3.0%",
+      "confidence": "high",
+      "source": "TABLE",
+      "evidenceLocator": "第二章前附表",
+      "corrected": false
+    },
+    {
+      "field": "publishDate",
+      "label": "文件发售日期",
+      "value": "2027-01-05",
+      "confidence": "high",
+      "source": "TEXT",
+      "evidenceLocator": "第一章招标公告",
+      "corrected": false
+    },
+    {
+      "field": "bidDeadline",
+      "label": "投标截止日期",
+      "value": "2027-01-17",
+      "confidence": "high",
+      "source": "TEXT",
+      "evidenceLocator": "第一章招标公告",
+      "corrected": false
+    },
+    {
+      "field": "scoreTotal",
+      "label": "评标总分",
+      "value": "105 分",
+      "confidence": "medium",
+      "source": "TABLE",
+      "evidenceLocator": "第六章评分表",
+      "corrected": false
+    },
+    {
+      "field": "registeredCapitalMin",
+      "label": "注册资本门槛",
+      "value": "1000 万元",
+      "confidence": "high",
+      "source": "TEXT",
+      "evidenceLocator": "第三章资格要求",
+      "corrected": false
+    },
+    {
+      "field": "deliveryPeriodDays",
+      "label": "供货周期",
+      "value": "45 天",
+      "confidence": "low",
+      "source": "TEXT",
+      "evidenceLocator": "第五章技术规格（待人工核对）",
+      "corrected": true,
+      "correction": {
+        "originalValue": "30 天",
+        "correctedBy": "经办人A（构造）",
+        "correctedAt": "2026-12-29T09:14:00+08:00",
+        "reason": "正文两处表述不一致，以前附表为准修正（构造）"
+      }
+    }
+  ]
+}

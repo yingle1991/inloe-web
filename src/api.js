@@ -63,6 +63,25 @@ function isJson(res) {
   return (res.headers.get('Content-Type') || '').includes('application/json')
 }
 
+/** multipart 上传（文件字段名 file）：同源 Cookie + CSRF，响应同 request 的 JSON 口径。 */
+export async function requestForm(url, formData) {
+  const token = await ensureCsrf()
+  const headers = { Accept: 'application/json', [token.headerName]: token.token }
+  let res = await fetch(url, { method: 'POST', credentials: 'include', headers, body: formData })
+  if (res.status === 403 && !isJson(res)) {
+    const fresh = await ensureCsrf(true)
+    headers[fresh.headerName] = fresh.token
+    res = await fetch(url, { method: 'POST', credentials: 'include', headers, body: formData })
+  }
+  if (res.status === 401) {
+    cachedUser = null
+    throw new ApiError(401, 'AUTH_REQUIRED', '请先登录')
+  }
+  if (!res.ok) throw await parseError(res)
+  if (res.status === 204) return null
+  return isJson(res) ? res.json() : res.text()
+}
+
 export async function login(username, password) {
   cachedUser = await request('POST', '/api/auth/login', { username, password })
   return cachedUser

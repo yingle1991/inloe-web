@@ -1,0 +1,40 @@
+{
+  "ruleId": "1.6.1",
+  "ruleName": "投标保证金比例与金额上限",
+  "partLabel": "第一部分 合规性审核",
+  "dimensionLabel": "保证金",
+  "riskLevel": "FATAL",
+  "judgeType": "A",
+  "enabled": true,
+  "checkpoints": [
+    {
+      "checkpointId": "1.6.1-c1",
+      "executorType": "numeric",
+      "executorLabel": "数值阈值",
+      "thresholdKind": "REGULATION",
+      "thresholdLabel": "保证金 ≤预算 2% 且 ≤80 万元",
+      "params": {
+        "ratioMax": 0.02,
+        "amountMax": 800000
+      },
+      "editable": true,
+      "editConstraint": "法规红线阈值：改动须填依据并升规则版本"
+    }
+  ],
+  "basis": [
+    {
+      "layer": "REGULATION",
+      "name": "招标投标法实施条例（构造引用，条号待法务核对）",
+      "clause": "保证金不得超过估算价 2%"
+    }
+  ],
+  "violationExample": "保证金为预算金额的 3%（构造示例）。",
+  "suggestionTemplate": "将保证金降至预算金额 2% 以内且不超过 80 万元。",
+  "samples": {
+    "positiveCount": 3,
+    "negativeCount": 3,
+    "lastRegression": "PASS"
+  },
+  "dedupMapping": [],
+  "currentReleaseLabel": "v1.0-试点版（构造）"
+}

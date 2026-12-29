@@ -3,7 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { login } from '../api'
-import { loadUser } from '../store'
+import { homePathForRole, loadUser, state } from '../store'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,7 +26,7 @@ async function submit() {
     await login(form.username.trim(), form.password)
     await loadUser()
     ElMessage.success('登录成功')
-    router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : '/checklists')
+    router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : homePathForRole(state.user))
   } catch (error) {
     ElMessage.error(error.message || '登录失败')
   } finally {
@@ -42,11 +42,11 @@ async function submit() {
         <div class="logo">IN</div>
         <div>
           <b>INLOE</b>
-          <div class="muted">AI 招投标数字员工平台 · 管理端</div>
+          <div class="muted">AI 招投标数字员工平台</div>
         </div>
       </div>
 
-      <h2>登录管理端</h2>
+      <h2>登录 INLOE</h2>
       <p class="muted">使用管理员分配的试点账号登录；集团统一身份接入后停用。</p>
 
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent>

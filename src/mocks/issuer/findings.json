@@ -1,0 +1,395 @@
+{
+  "list": [
+    {
+      "findingId": "f_001",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "1.6.1",
+      "checkpointId": "1.6.1-c1",
+      "ruleName": "投标保证金比例与金额上限",
+      "riskLevel": "FATAL",
+      "disposition": "BLOCKER",
+      "judgeType": "A",
+      "certainty": "hard",
+      "thresholdKind": "REGULATION",
+      "suspectLabel": null,
+      "locator": "第二章 投标人须知前附表 · 投标保证金",
+      "evidenceQuote": "投标保证金为人民币壹拾伍万元整（预算金额的 3%），投标截止前缴纳。",
+      "hitExplanation": "保证金实测比例 3.0% 超过上限 2%；实测金额 15 万元未超 80 万元上限，比例单项超标即命中。",
+      "measuredValue": "3.0%（15 万元）",
+      "thresholdValue": "≤2% 且 ≤80 万元",
+      "basis": [
+        {
+          "layer": "REGULATION",
+          "name": "招标投标法实施条例（构造引用，条号待法务核对）",
+          "clause": "保证金不得超过估算价 2%"
+        }
+      ],
+      "suggestion": "将保证金降至预算金额 2% 以内（本项目 ≤10 万元）且不超过 80 万元，并同步修改前附表与正文两处表述。",
+      "confirmAction": "ACCEPT",
+      "confirmBy": "审核人B（构造）",
+      "confirmAt": "2026-12-29T10:02:00+08:00",
+      "confirmReason": "比例超标属实，退回整改。",
+      "rectifyStatus": "IN_PROGRESS",
+      "rectifyBy": "经办人A（构造）",
+      "rectifyAt": "2026-12-29T10:20:00+08:00",
+      "recheckResult": null,
+      "version": 3,
+      "allowedActions": [
+        "VIEW",
+        "RECTIFY"
+      ]
+    },
+    {
+      "findingId": "f_002",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "1.5.1",
+      "checkpointId": "1.5.1-c1",
+      "ruleName": "等标期（发售至投标截止）",
+      "riskLevel": "FATAL",
+      "disposition": "BLOCKER",
+      "judgeType": "A",
+      "certainty": "hard",
+      "thresholdKind": "REGULATION",
+      "suspectLabel": null,
+      "locator": "第一章 招标公告 · 时间安排",
+      "evidenceQuote": "招标文件发售时间：2027 年 1 月 5 日；投标截止时间：2027 年 1 月 17 日。",
+      "hitExplanation": "等标期实测 12 天，少于最短 20 天（自然日口径，节假日口径待法务确认）。",
+      "measuredValue": "12 天",
+      "thresholdValue": "≥20 天",
+      "basis": [
+        {
+          "layer": "REGULATION",
+          "name": "招标投标法（构造引用，条号待法务核对）",
+          "clause": "依法必须招标项目自文件发售至截止不得少于 20 日"
+        }
+      ],
+      "suggestion": "将投标截止时间顺延至发售后第 20 天及以后，并同步公告、须知、开标时间三处。",
+      "confirmAction": null,
+      "confirmBy": null,
+      "confirmAt": null,
+      "confirmReason": null,
+      "rectifyStatus": "NOT_STARTED",
+      "recheckResult": null,
+      "version": 1,
+      "allowedActions": [
+        "VIEW"
+      ]
+    },
+    {
+      "findingId": "f_003",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "1.1.4",
+      "checkpointId": "1.1.4-c1",
+      "ruleName": "地域限制性资格条件",
+      "riskLevel": "FATAL",
+      "disposition": "BLOCKER",
+      "judgeType": "A",
+      "certainty": "hard",
+      "thresholdKind": "REGULATION",
+      "suspectLabel": null,
+      "locator": "第三章 资格要求 · 第 2 条",
+      "evidenceQuote": "投标人须在本省行政区域内设有分支机构，并提供分支机构营业执照。",
+      "hitExplanation": "关键词「本省…分支机构」命中且无否定语境，属以地域设限的资格条件。",
+      "measuredValue": "命中地域限制表述 1 处",
+      "thresholdValue": "不得设置地域限制",
+      "basis": [
+        {
+          "layer": "REGULATION",
+          "name": "招标投标法（构造引用，条号待法务核对）",
+          "clause": "不得以不合理条件限制、排斥潜在投标人"
+        },
+        {
+          "layer": "ENTERPRISE",
+          "name": "企业采购管理制度（泛称）",
+          "clause": "资格条件不得设置地域门槛（条号挂载层维护）"
+        }
+      ],
+      "suggestion": "删除分支机构要求；如确需本地服务能力，改写为与履约相关的服务响应要求且不绑定注册地。",
+      "confirmAction": "ACCEPT",
+      "confirmBy": "审核人B（构造）",
+      "confirmAt": "2026-12-29T10:05:00+08:00",
+      "confirmReason": "地域设限属实，已要求删除。",
+      "rectifyStatus": "DONE",
+      "rectifyBy": "经办人A（构造）",
+      "rectifyAt": "2026-12-29T11:00:00+08:00",
+      "rectifyDocumentId": "doc_v2_draft",
+      "recheckResult": null,
+      "version": 4,
+      "allowedActions": [
+        "VIEW",
+        "RECTIFY"
+      ]
+    },
+    {
+      "findingId": "f_004",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "1.2.1",
+      "checkpointId": "1.2.1-c1",
+      "ruleName": "技术参数指向特定品牌",
+      "riskLevel": "FATAL",
+      "disposition": "MUST_FIX",
+      "judgeType": "B",
+      "certainty": "suspect",
+      "thresholdKind": "REGULATION",
+      "suspectLabel": "疑似致命，待确认",
+      "locator": "第五章 技术规格 · 第 4.2 节",
+      "evidenceQuote": "核心交换设备须支持某品牌专有集群协议，并提供原厂授权函。",
+      "hitExplanation": "语义提示：参数以专有协议+原厂授权组合指向特定品牌，疑似排斥其他品牌；B 类为风险提示，须人工确认定性（P1 演示条目）。",
+      "measuredValue": "专有协议表述 1 处",
+      "thresholdValue": "参数不得指向特定品牌",
+      "basis": [
+        {
+          "layer": "REGULATION",
+          "name": "招标投标法实施条例（构造引用，条号待法务核对）",
+          "clause": "不得指定或变相指定特定品牌"
+        }
+      ],
+      "suggestion": "将专有协议改写为通用技术指标（吞吐、时延、互通标准），删除原厂授权函要求或改为同等效力证明。",
+      "confirmAction": null,
+      "confirmBy": null,
+      "confirmAt": null,
+      "confirmReason": null,
+      "rectifyStatus": "NOT_STARTED",
+      "recheckResult": null,
+      "version": 1,
+      "allowedActions": [
+        "VIEW"
+      ]
+    },
+    {
+      "findingId": "f_005",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "3.2",
+      "checkpointId": "3.2-c1",
+      "ruleName": "评标总分合计",
+      "riskLevel": "SERIOUS",
+      "disposition": "MUST_FIX",
+      "judgeType": "A",
+      "certainty": "hard",
+      "thresholdKind": "REGULATION",
+      "suspectLabel": null,
+      "locator": "第六章 评标办法 · 评分表",
+      "evidenceQuote": "技术分 60 分，商务分 25 分，价格分 20 分，合计 105 分。",
+      "hitExplanation": "分值链校验：大项合计实测 105 分，不等于总分 100 分。",
+      "measuredValue": "105 分",
+      "thresholdValue": "=100 分",
+      "basis": [
+        {
+          "layer": "ENTERPRISE",
+          "name": "企业采购管理制度（泛称）",
+          "clause": "评分表总分应为 100 分（条号挂载层维护）"
+        }
+      ],
+      "suggestion": "调整大项分值使合计为 100 分，并复核子项和与大项一致。",
+      "confirmAction": null,
+      "confirmBy": null,
+      "confirmAt": null,
+      "confirmReason": null,
+      "rectifyStatus": "NOT_STARTED",
+      "recheckResult": null,
+      "version": 1,
+      "allowedActions": [
+        "VIEW"
+      ]
+    },
+    {
+      "findingId": "f_006",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "1.1.2",
+      "checkpointId": "1.1.2-c1",
+      "ruleName": "注册资本门槛与预算比例",
+      "riskLevel": "SERIOUS",
+      "disposition": "MUST_FIX",
+      "judgeType": "A",
+      "certainty": "hard",
+      "thresholdKind": "EXPERIENCE",
+      "suspectLabel": null,
+      "locator": "第三章 资格要求 · 第 1 条",
+      "evidenceQuote": "投标人注册资本不得低于人民币 1000 万元。",
+      "hitExplanation": "注册资本要求 1000 万元为预算 500 万元的 200%，超过经验预警阈值（预算 10%）；经验阈值非法规红线，处置不超过发布前必改。",
+      "measuredValue": "1000 万元（预算 200%）",
+      "thresholdValue": "预警阈值：≤预算 10%（可配置）",
+      "basis": [
+        {
+          "layer": "EXPERIENCE",
+          "name": "经验阈值（依据待确认）",
+          "clause": "注册资本＞预算 10% 预警"
+        }
+      ],
+      "suggestion": "评估门槛必要性：降至与履约风险相称水平，或书面说明保留理由由审核人确认。",
+      "confirmAction": "KEEP_WITH_REASON",
+      "confirmBy": "审核人B（构造）",
+      "confirmAt": "2026-12-29T10:15:00+08:00",
+      "confirmReason": "项目含三年运维，履约保障需要，保留门槛并在会签材料中单列说明（构造理由）。",
+      "rectifyStatus": "NOT_APPLICABLE",
+      "recheckResult": null,
+      "version": 2,
+      "allowedActions": [
+        "VIEW"
+      ]
+    },
+    {
+      "findingId": "f_007",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "2.1",
+      "checkpointId": "2.1-c7",
+      "ruleName": "完整性矩阵：异议提出渠道与时限要素",
+      "riskLevel": "SERIOUS",
+      "disposition": "SHOULD_FIX",
+      "judgeType": "A",
+      "certainty": "suspect",
+      "thresholdKind": "REGULATION",
+      "suspectLabel": "疑似严重，待确认",
+      "locator": "全文检索（应有要素缺失）",
+      "evidenceQuote": null,
+      "hitExplanation": "公开招标必含要素「异议提出渠道与时限」在标题与正文中均未检索到同义词组表述；缺失类默认疑似，须人工核对是否在附件中承载。",
+      "measuredValue": "未检索到",
+      "thresholdValue": "应包含该要素",
+      "basis": [
+        {
+          "layer": "REGULATION",
+          "name": "完整性矩阵（第二部分，构造引用）",
+          "clause": "公开招标文件应载明异议提出渠道与时限"
+        }
+      ],
+      "suggestion": "补充异议提出渠道、受理部门与时限条款；如已在附件中，确认时驳回并注明附件位置。",
+      "confirmAction": null,
+      "confirmBy": null,
+      "confirmAt": null,
+      "confirmReason": null,
+      "rectifyStatus": "NOT_STARTED",
+      "recheckResult": null,
+      "version": 1,
+      "allowedActions": [
+        "VIEW"
+      ]
+    },
+    {
+      "findingId": "f_008",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "1.3.3",
+      "checkpointId": "1.3.3-c1",
+      "ruleName": "主观分占比与评分细则",
+      "riskLevel": "GENERAL",
+      "disposition": "SHOULD_FIX",
+      "judgeType": "A",
+      "certainty": "hard",
+      "thresholdKind": "EXPERIENCE",
+      "suspectLabel": null,
+      "locator": "第六章 评标办法 · 技术评分细则",
+      "evidenceQuote": "技术方案优劣（45 分）：由评委根据方案完整性酌情打分。",
+      "hitExplanation": "主观评分项 45 分占申报总分 105 分的 42.9%，超过经验预警阈值 40%，且无量化细则。",
+      "measuredValue": "42.9%（45/105）",
+      "thresholdValue": "预警阈值：≤40% 或附量化细则（可配置）",
+      "basis": [
+        {
+          "layer": "EXPERIENCE",
+          "name": "经验阈值（依据待确认）",
+          "clause": "主观分＞40% 且无细则预警"
+        }
+      ],
+      "suggestion": "为技术方案项补量化评分细则（分档标准），或下调主观分占比。",
+      "confirmAction": "REJECT",
+      "confirmBy": "审核人B（构造）",
+      "confirmAt": "2026-12-29T10:18:00+08:00",
+      "confirmReason": "细则在评分表附注中，抽取未覆盖，属误报；已记录待词典校准（构造理由）。",
+      "rectifyStatus": "NOT_APPLICABLE",
+      "recheckResult": null,
+      "version": 2,
+      "allowedActions": [
+        "VIEW"
+      ]
+    },
+    {
+      "findingId": "f_009",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "4.2.1",
+      "checkpointId": "4.2.1-c1",
+      "ruleName": "潜在投标人数量流标预警",
+      "riskLevel": "GENERAL",
+      "disposition": "OPTIMIZE",
+      "judgeType": "C",
+      "certainty": "warning",
+      "thresholdKind": "EXPERIENCE",
+      "suspectLabel": null,
+      "locator": "资格条件组合评估（数据预警）",
+      "evidenceQuote": null,
+      "hitExplanation": "按当前资格条件组合，历史同类项目潜在供应商约 4 家，低于预警值 5 家，存在流标风险；C 类只预警不定性（P1 演示条目，数据来源与时点见下）。",
+      "measuredValue": "约 4 家",
+      "thresholdValue": "预警阈值：≥5 家（可配置）",
+      "basis": [
+        {
+          "layer": "EXPERIENCE",
+          "name": "经验阈值（依据待确认）",
+          "clause": "满足企业＜5 家预警流标"
+        }
+      ],
+      "dataSource": {
+        "name": "企业自有供应商库/历史项目（泛称）",
+        "asOf": "2026-12-20",
+        "note": "无数据或数据过期时本条记未判定并明示，不沉默。"
+      },
+      "suggestion": "复核资格条件组合是否过严，必要时放宽非核心门槛后复审。",
+      "confirmAction": null,
+      "confirmBy": null,
+      "confirmAt": null,
+      "confirmReason": null,
+      "rectifyStatus": "NOT_STARTED",
+      "recheckResult": null,
+      "version": 1,
+      "allowedActions": [
+        "VIEW"
+      ]
+    },
+    {
+      "findingId": "f_010",
+      "reviewId": "rev_20261229_001",
+      "runId": "run_001_r1",
+      "ruleId": "4.3.4",
+      "checkpointId": "4.3.4-c1",
+      "ruleName": "验收后付款比例",
+      "riskLevel": "ADVISORY",
+      "disposition": "OPTIMIZE",
+      "judgeType": "A",
+      "certainty": "hard",
+      "thresholdKind": "EXPERIENCE",
+      "suspectLabel": null,
+      "locator": "第七章 合同条款 · 付款方式",
+      "evidenceQuote": "验收合格后支付合同价款的 90%，剩余 10% 为质保金，质保期满后支付。",
+      "hitExplanation": "验收后付款 90% 超过经验预警阈值 70%，尾款约束偏弱；属建议优化，不卡发布。",
+      "measuredValue": "验收后付 90%",
+      "thresholdValue": "预警阈值：验收后付 ≤70%、尾款 ≥30%（可配置）",
+      "basis": [
+        {
+          "layer": "EXPERIENCE",
+          "name": "经验阈值（依据待确认）",
+          "clause": "验收后付款≥70%/尾款≤30% 预警"
+        }
+      ],
+      "suggestion": "评估将尾款比例上调至与质保责任相称水平，或说明保留理由。",
+      "confirmAction": "ACCEPT",
+      "confirmBy": "审核人B（构造）",
+      "confirmAt": "2026-12-29T10:22:00+08:00",
+      "confirmReason": "建议采纳，下轮合同条款一并调整。",
+      "rectifyStatus": "NOT_STARTED",
+      "recheckResult": null,
+      "version": 2,
+      "allowedActions": [
+        "VIEW",
+        "RECTIFY"
+      ]
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "total": 10
+}

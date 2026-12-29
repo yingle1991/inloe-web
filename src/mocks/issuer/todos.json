@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "pendingConfirm": 0,
+    "rectifying": 3,
+    "pendingRecheck": 1,
+    "overdue": 1
+  },
+  "list": [
+    {
+      "todoId": "t_001",
+      "type": "RECTIFY",
+      "typeLabel": "待整改",
+      "reviewId": "rev_20261229_001",
+      "projectName": "某单位信息化设备采购项目（构造样例）",
+      "findingCount": 2,
+      "stayDays": 0,
+      "overdue": false,
+      "overallConclusionLabel": "不建议发布（风险提示）"
+    },
+    {
+      "todoId": "t_002",
+      "type": "PENDING_RECHECK",
+      "typeLabel": "待复审",
+      "reviewId": "rev_20261220_004",
+      "projectName": "某单位办公场所维修服务采购（构造样例）",
+      "findingCount": 1,
+      "stayDays": 6,
+      "overdue": true,
+      "overdueDays": 3
+    }
+  ]
+}
