@@ -110,6 +110,12 @@ const routes = [
     component: () => import('../views/issuer/IssuerRectifyView.vue'),
     meta: { layout: 'biz' },
   },
+  {
+    path: '/workbench/price-match',
+    name: 'workbench-price-match',
+    component: () => import('../views/PriceMatchView.vue'),
+    meta: { layout: 'biz' },
+  },
   // 旧业务路径重定向兼容
   { path: '/issuer', redirect: '/workbench' },
   { path: '/issuer/reviews', redirect: '/workbench/reviews' },
