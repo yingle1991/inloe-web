@@ -1,7 +1,7 @@
 <template>
   <div style="padding:20px;max-width:1200px;margin:auto">
-    <h2>投标侧价格匹配（桥架试点）</h2>
-    <p>定价只来自价格库，类型映射与厚度人工确认，无来源明示留空。</p>
+    <h2>投标侧价格匹配（桥架 + 灯具）</h2>
+    <p>定价只来自价格库，桥架类型/厚度、灯具族/功率疑似映射人工确认，无来源明示留空。</p>
     <el-card>
       <el-upload :auto-upload="false" :on-change="f=>libFile=f.raw" :limit="1"><el-button>选价格库</el-button></el-upload>
       <el-button type="primary" :disabled="!libFile" @click="importLib">导入价格库</el-button>
@@ -23,7 +23,7 @@
             {{ c.item_code }} {{ c.item_name }} {{ c.item_spec }} 不含税 {{ c.price_ex_tax }}
             <span v-if="c.cover_price_ex_tax">+盖板 {{ c.cover_price_ex_tax }}</span>
             <el-button size="small" type="primary" @click="confirm(row,c)">确认此候选</el-button>
-            <div style="color:#888;font-size:12px">{{ c.mapping_reason }} {{ c.note }}</div>
+            <div style="color:#888;font-size:12px">{{ c.level }} 置信 {{ c.confidence }} {{ c.mapping_reason }} {{ c.note }}</div>
           </div>
           <span v-if="!row.candidates?.length">{{ row.match_reason }}</span>
         </template>
