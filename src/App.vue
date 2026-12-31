@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { isAdmin, isAnalyst, isReviewer } from './api'
-import { loadUser, roleLabel, signOut, state } from './store'
+import { loadBranding, loadUser, roleLabel, signOut, state } from './store'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,8 +18,10 @@ const activeMenu = computed(() => {
   if (route.path.startsWith('/orgs')) return '/orgs'
   if (route.path.startsWith('/users')) return '/users'
   if (route.path.startsWith('/models')) return '/models'
+  if (route.path.startsWith('/usage')) return '/usage'
   if (route.path.startsWith('/flow-templates')) return '/flow-templates'
   if (route.path.startsWith('/notice-sites')) return '/notice-sites'
+  if (route.path.startsWith('/branding')) return '/branding'
   if (route.path.startsWith('/audit')) return '/audit'
   return '/checklists'
 })
@@ -34,13 +36,18 @@ const MENU_TITLES = {
   '/orgs': '组织管理',
   '/users': '用户管理',
   '/models': '模型配置',
+  '/usage': '用量统计',
   '/flow-templates': '流程模板',
   '/notice-sites': '公开公示网站',
+  '/branding': '品牌设置',
   '/audit': '审计日志',
 }
-const activeTitle = computed(() => MENU_TITLES[activeMenu.value] || 'INLOE')
+const activeTitle = computed(
+  () => MENU_TITLES[activeMenu.value] || state.branding.brandName || 'INLOE',
+)
 
 onMounted(() => {
+  loadBranding()
   if (!isLoginPage.value && !state.user) {
     loadUser().catch(() => {})
   }
@@ -62,10 +69,10 @@ async function handleLogout() {
   <el-container v-else class="layout">
     <el-aside class="sidebar" width="216px">
       <div class="brand">
-        <div class="logo">IN</div>
+        <div class="logo">{{ state.branding.logoText }}</div>
         <div class="brand-text">
-          <b>INLOE</b>
-          <span>招投标管理端</span>
+          <b>{{ state.branding.brandName }}</b>
+          <span v-if="state.branding.brandSubtitle">{{ state.branding.brandSubtitle }}</span>
         </div>
       </div>
 
@@ -81,7 +88,9 @@ async function handleLogout() {
         <el-menu-item v-if="isAdmin(state.user)" index="/orgs">组织管理</el-menu-item>
         <el-menu-item v-if="isAdmin(state.user)" index="/users">用户管理</el-menu-item>
         <el-menu-item v-if="isAdmin(state.user)" index="/models">模型配置</el-menu-item>
+        <el-menu-item v-if="isAdmin(state.user)" index="/usage">用量统计</el-menu-item>
         <el-menu-item v-if="isAdmin(state.user)" index="/flow-templates">流程模板</el-menu-item>
+        <el-menu-item v-if="isAdmin(state.user)" index="/branding">品牌设置</el-menu-item>
         <el-menu-item v-if="isAdmin(state.user)" index="/audit">审计日志</el-menu-item>
       </el-menu>
     </el-aside>

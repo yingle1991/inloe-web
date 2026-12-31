@@ -59,6 +59,11 @@ const routes = [
     component: () => import('../views/ModelProvidersView.vue'),
   },
   {
+    path: '/usage',
+    name: 'usage',
+    component: () => import('../views/TokenUsageView.vue'),
+  },
+  {
     path: '/flow-templates',
     name: 'flow-templates',
     component: () => import('../views/FlowTemplatesView.vue'),
@@ -67,6 +72,11 @@ const routes = [
     path: '/notice-sites',
     name: 'notice-sites',
     component: () => import('../views/NoticeSitesView.vue'),
+  },
+  {
+    path: '/branding',
+    name: 'branding',
+    component: () => import('../views/BrandingView.vue'),
   },
   {
     path: '/audit',

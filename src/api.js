@@ -468,6 +468,24 @@ export function saveDataCredential(body) {
   return request('PUT', '/api/data-credential', body)
 }
 
+// ---------- Token 用量统计 ----------
+
+export function getTokenUsageOverview(params) {
+  return request('GET', `/api/token-usage/overview${qs(params)}`)
+}
+
+export function getTokenUsageRecords(params) {
+  return request('GET', `/api/token-usage/records${qs(params)}`)
+}
+
+export function getTokenUsagePrices() {
+  return request('GET', '/api/token-usage/prices')
+}
+
+export function saveTokenUsagePrices(items) {
+  return request('PUT', '/api/token-usage/prices', { items })
+}
+
 // ---------- 流程模板 ----------
 
 export function listFlowTemplates() {
@@ -525,6 +543,10 @@ export function listNoticeSiteArticles(params) {
 
 export function getNoticeSiteArticle(id) {
   return request('GET', `/api/notice-sites/articles/${encodeURIComponent(id)}`)
+}
+
+export function updateNoticeArticleAiCategory(id, aiCategories) {
+  return request('PUT', `/api/notice-sites/articles/${encodeURIComponent(id)}/ai-category`, { aiCategories })
 }
 
 export function getNoticeArticleClassifyStatus() {
@@ -598,4 +620,18 @@ export function exportProfileFile(profileId, { version, format } = {}) {
 
 export function exportCoverageCsv(taskId) {
   return download(`/api/tasks/${encodeURIComponent(taskId)}/result/coverage.csv`)
+}
+
+// ---------- 品牌配置 ----------
+
+export function getBranding() {
+  return request('GET', '/api/branding')
+}
+
+export function getAdminBranding() {
+  return request('GET', '/api/admin/branding')
+}
+
+export function saveBranding(body) {
+  return request('PUT', '/api/admin/branding', body)
 }

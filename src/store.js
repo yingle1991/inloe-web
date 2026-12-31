@@ -1,7 +1,43 @@
 import { reactive } from 'vue'
-import { currentUser, logout } from './api'
+import { currentUser, getBranding, logout } from './api'
 
-export const state = reactive({ user: null })
+export const DEFAULT_BRANDING = Object.freeze({
+  brandName: 'INLOE',
+  logoText: 'IN',
+  brandSubtitle: '招投标管理端',
+  loginTitle: '登录管理端',
+  loginSubtitle: 'AI 招投标数字员工平台 · 管理端',
+  documentTitle: 'INLOE 招投标管理端',
+  updatedBy: '',
+  updatedAt: null,
+})
+
+export const state = reactive({
+  user: null,
+  branding: { ...DEFAULT_BRANDING },
+})
+
+export function applyBranding(branding) {
+  state.branding = { ...DEFAULT_BRANDING, ...(branding || {}) }
+  applyDocumentTitle()
+  return state.branding
+}
+
+export function applyDocumentTitle() {
+  const b = state.branding
+  const title = (b.documentTitle || '').trim()
+    || [b.brandName, b.brandSubtitle].filter(Boolean).join(' ').trim()
+  if (title) document.title = title
+}
+
+export async function loadBranding() {
+  try {
+    return applyBranding(await getBranding())
+  } catch {
+    applyDocumentTitle()
+    return state.branding
+  }
+}
 
 export async function loadUser() {
   state.user = await currentUser()

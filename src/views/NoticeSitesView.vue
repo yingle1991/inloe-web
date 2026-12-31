@@ -17,6 +17,7 @@ import {
   listNoticeSiteRuns,
   listNoticeSites,
   pushNoticeArticles,
+  updateNoticeArticleAiCategory,
   updateNoticePushTarget,
   updateNoticeSite,
   updateNoticeSiteSchedule,
@@ -415,6 +416,12 @@ const aiCategoryOptions = computed(() => {
     { label: '待 AI 识别', value: '__PENDING__' },
     { label: '未命中分类', value: '__NONE__' },
   ]
+})
+const aiCategoryEditOptions = computed(() => {
+  const labels = classifyStatus.value.labels?.length
+    ? classifyStatus.value.labels
+    : facets.value.aiCategories || []
+  return [...new Set(labels)].map((label) => ({ label, value: label }))
 })
 const classifyPercent = computed(() => {
   const s = classifyStatus.value
@@ -820,18 +827,142 @@ async function startPush(force = false, target = null) {
 const drawerVisible = ref(false)
 const detailLoading = ref(false)
 const detail = ref(null)
+const categoryEditVisible = ref(false)
+const categorySaving = ref(false)
+const editedCategories = ref([])
 
-async function openArticle(row) {
+const pushDisabledReason = computed(() => {
+  if (pushStatus.value.tokenConfigured === false) return '未配置推送令牌'
+  if (!pushStatus.value.configured) return '请先在“推送配置”中维护启用目标'
+  if (pushStatus.value.running) return '已有推送任务正在运行'
+  return ''
+})
+const canPushArticle = computed(() => admin.value && !pushDisabledReason.value && !pushLoading.value)
+
+async function openArticle(row, editMode = false) {
   drawerVisible.value = true
   detailLoading.value = true
   detail.value = null
+  categoryEditVisible.value = false
   try {
     detail.value = await getNoticeSiteArticle(row.id)
+    if (editMode) startEditArticleCategory()
   } catch (error) {
     ElMessage.error(error.message)
     drawerVisible.value = false
   } finally {
     detailLoading.value = false
+  }
+}
+
+function startEditArticleCategory() {
+  if (!admin.value || !detail.value) return
+  editedCategories.value = categoryList(detail.value.aiCategory)
+  categoryEditVisible.value = true
+}
+
+function cancelEditArticleCategory() {
+  categoryEditVisible.value = false
+  editedCategories.value = []
+}
+
+function applyUpdatedArticle(updated) {
+  if (!updated) return
+  const idx = articles.value.findIndex((item) => item.id === updated.id)
+  if (idx >= 0) {
+    articles.value[idx] = {
+      ...articles.value[idx],
+      aiCategory: updated.aiCategory || '',
+      aiClassifiedAt: updated.aiClassifiedAt || null,
+    }
+  }
+}
+
+async function pushArticle(articleId, { silentSuccess = false } = {}) {
+  if (!canPushArticle.value) {
+    const reason = pushDisabledReason.value || '当前无法推送'
+    if (!silentSuccess) ElMessage.warning(reason)
+    return { ok: false, error: reason }
+  }
+  pushLoading.value = true
+  try {
+    const data = await pushNoticeArticles({ articleId, force: false })
+    pushStatus.value = { ...pushStatus.value, ...(data || {}) }
+    if (data?.running) {
+      if (!silentSuccess) ElMessage.success('已开始推送本篇文章')
+      startPushPolling()
+    } else if (!silentSuccess) {
+      ElMessage.info(data?.message || '没有待推送内容')
+    }
+    if (!data?.running) await loadPushStatus(true)
+    return { ok: true, started: !!data?.running, message: data?.message || '' }
+  } catch (error) {
+    return { ok: false, error: error.message }
+  } finally {
+    pushLoading.value = false
+  }
+}
+
+async function pushCurrentArticle() {
+  if (!detail.value) return
+  const result = await pushArticle(detail.value.id)
+  if (!result.ok) ElMessage.error(`推送失败：${result.error}`)
+}
+
+async function saveArticleCategory(pushAfter = false) {
+  if (!admin.value || !detail.value || categorySaving.value) return
+  const labels = [...new Set(editedCategories.value.filter(Boolean))]
+  if (!labels.length) {
+    ElMessage.warning('请至少选择一个 AI 分类')
+    return
+  }
+  if (pushAfter && !canPushArticle.value) {
+    ElMessage.warning(pushDisabledReason.value || '当前无法推送')
+    return
+  }
+  const before = categoryList(detail.value.aiCategory)
+  const changed = labels.length !== before.length || labels.some((label) => !before.includes(label))
+  if (!changed && !pushAfter) {
+    cancelEditArticleCategory()
+    ElMessage.info('AI 分类未修改')
+    return
+  }
+  categorySaving.value = true
+  let saved = detail.value
+  if (changed) {
+    try {
+      saved = await updateNoticeArticleAiCategory(detail.value.id, labels)
+      detail.value = saved
+      applyUpdatedArticle(saved)
+      cancelEditArticleCategory()
+      await Promise.all([loadArticles(true), loadOverview(true), loadClassifyStatus(true)])
+    } catch (error) {
+      ElMessage.error(error.message)
+      return
+    } finally {
+      categorySaving.value = false
+    }
+  } else {
+    cancelEditArticleCategory()
+  }
+  if (!pushAfter) {
+    ElMessage.success(changed ? 'AI 分类已保存' : 'AI 分类未修改')
+    return
+  }
+  categorySaving.value = true
+  try {
+    const result = await pushArticle(saved.id, { silentSuccess: true })
+    if (!result.ok) {
+      ElMessage.warning(changed ? `AI 分类已保存，但推送失败：${result.error}` : `推送失败：${result.error}`)
+    } else if (result.started) {
+      ElMessage.success(changed ? 'AI 分类已保存，已开始推送本篇文章' : '已开始推送本篇文章')
+    } else {
+      ElMessage.info(changed
+        ? `AI 分类已保存；${result.message || '没有待推送内容'}`
+        : (result.message || '没有待推送内容'))
+    }
+  } finally {
+    categorySaving.value = false
   }
 }
 
@@ -1595,9 +1726,10 @@ onBeforeUnmount(() => {
               <span class="mono muted">{{ dash(row.lastCrawledAt) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="" width="62" align="right">
+          <el-table-column label="" width="106" align="right">
             <template #default="{ row }">
               <el-button link type="primary" @click.stop="openArticle(row)">查看</el-button>
+              <el-button v-if="admin" link type="primary" @click.stop="openArticle(row, true)">编辑</el-button>
             </template>
           </el-table-column>
           <template #empty>
@@ -1992,7 +2124,13 @@ onBeforeUnmount(() => {
     </template>
   </el-dialog>
 
-  <el-drawer v-model="drawerVisible" title="抓取内容详情" size="620px" destroy-on-close>
+  <el-drawer
+    v-model="drawerVisible"
+    title="抓取内容详情"
+    size="620px"
+    destroy-on-close
+    @closed="cancelEditArticleCategory"
+  >
     <div v-loading="detailLoading" class="drawer-body">
       <template v-if="detail">
         <div class="detail-head">
@@ -2009,22 +2147,78 @@ onBeforeUnmount(() => {
             <span>{{ dash(detail.institution) }} · {{ dash(detail.region) }}</span>
           </div>
           <div class="wide">
-            <span class="meta-label">AI 识别分类</span>
-            <span v-if="detail.aiCategory" class="tag-list">
-              <el-tag
-                v-for="label in categoryList(detail.aiCategory)"
-                :key="label"
-                size="small"
-                effect="plain"
+            <div class="classification-head">
+              <span class="meta-label">AI 分类</span>
+              <div v-if="admin && !categoryEditVisible" class="classification-actions">
+                <el-button link type="primary" size="small" @click="startEditArticleCategory">
+                  编辑分类
+                </el-button>
+                <el-button
+                  link
+                  type="primary"
+                  size="small"
+                  :loading="pushLoading || pushStatus.running"
+                  :disabled="!canPushArticle"
+                  :title="pushDisabledReason"
+                  @click="pushCurrentArticle"
+                >
+                  推送本文
+                </el-button>
+              </div>
+            </div>
+            <template v-if="categoryEditVisible">
+              <el-select
+                v-model="editedCategories"
+                multiple
+                filterable
+                collapse-tags
+                collapse-tags-tooltip
+                placeholder="选择 AI 分类（可多选）"
+                class="category-edit-select"
               >
-                {{ label }}
-              </el-tag>
-            </span>
-            <el-tag v-else-if="detail.aiClassifiedAt" size="small" type="info" effect="plain">未命中分类</el-tag>
-            <el-tag v-else size="small" type="info" effect="plain">待识别</el-tag>
-            <span v-if="detail.aiClassifiedAt" class="muted classify-time">
-              识别于 {{ detail.aiClassifiedAt }}
-            </span>
+                <el-option
+                  v-for="item in aiCategoryEditOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+              <div class="category-edit-actions">
+                <el-button size="small" :disabled="categorySaving" @click="cancelEditArticleCategory">取消</el-button>
+                <el-button size="small" type="primary" :loading="categorySaving" @click="saveArticleCategory(false)">
+                  保存
+                </el-button>
+                <el-button
+                  size="small"
+                  type="primary"
+                  plain
+                  :loading="categorySaving"
+                  :disabled="!canPushArticle"
+                  :title="pushDisabledReason"
+                  @click="saveArticleCategory(true)"
+                >
+                  保存并推送
+                </el-button>
+                <span class="muted category-edit-tip">修改后同步用于筛选、MCP 查询与资讯推送</span>
+              </div>
+            </template>
+            <template v-else>
+              <span v-if="detail.aiCategory" class="tag-list">
+                <el-tag
+                  v-for="label in categoryList(detail.aiCategory)"
+                  :key="label"
+                  size="small"
+                  effect="plain"
+                >
+                  {{ label }}
+                </el-tag>
+              </span>
+              <el-tag v-else-if="detail.aiClassifiedAt" size="small" type="info" effect="plain">未命中分类</el-tag>
+              <el-tag v-else size="small" type="info" effect="plain">待识别</el-tag>
+              <span v-if="detail.aiClassifiedAt" class="muted classify-time">
+                分类更新于 {{ detail.aiClassifiedAt }}
+              </span>
+            </template>
           </div>
           <div>
             <span class="meta-label">发布日期</span>
@@ -2597,6 +2791,44 @@ onBeforeUnmount(() => {
 
 .classify-time {
   margin-left: 8px;
+  font-size: 12px;
+}
+
+.classification-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.classification-head .meta-label {
+  margin-bottom: 0;
+}
+
+.classification-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.category-edit-select {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.category-edit-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.category-edit-actions .el-button {
+  margin-left: 0;
+}
+
+.category-edit-tip {
   font-size: 12px;
 }
 
