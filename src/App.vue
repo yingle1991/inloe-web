@@ -1,38 +1,38 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { isAdmin, isAnalyst, isReviewer } from './api'
 import { loadBranding, loadUser, roleLabel, signOut, state } from './store'
+import { feedback } from './feedback'
+import { loadMenuVisibility, menuVisible } from './menu'
 
 const route = useRoute()
 const router = useRouter()
 
 const isLoginPage = computed(() => route.name === 'login')
+const isBarePage = computed(() => isLoginPage.value || route.meta.layout === 'bare')
 const activeMenu = computed(() => {
-  if (route.path.startsWith('/videos')) return '/videos'
-  if (route.path.startsWith('/knowledge')) return '/knowledge'
-  if (route.path.startsWith('/agents')) return '/agents'
-  if (route.path.startsWith('/app-workshop')) return '/app-workshop'
-  if (route.path.startsWith('/coverage')) return '/coverage'
-  if (route.path.startsWith('/orgs')) return '/orgs'
-  if (route.path.startsWith('/users')) return '/users'
-  if (route.path.startsWith('/models')) return '/models'
-  if (route.path.startsWith('/usage')) return '/usage'
-  if (route.path.startsWith('/flow-templates')) return '/flow-templates'
-  if (route.path.startsWith('/notice-sites')) return '/notice-sites'
-  if (route.path.startsWith('/branding')) return '/branding'
-  if (route.path.startsWith('/audit')) return '/audit'
-  return '/checklists'
+  const paths = ['/workbench/price-match','/workbench/price-list','/workbench/ingest-preview','/workbench/ontology',
+    '/workbench/reviews/new','/workbench/reviews','/issuer/rules','/issuer/audit','/checklists',
+    '/coverage','/knowledge','/videos','/agents','/app-workshop','/orgs','/users','/models','/usage','/branding',
+    '/flow-templates','/notice-sites','/menu-admin','/audit','/workbench']
+  return paths.find((x) => route.path === x || route.path.startsWith(x + '/')) || '/workbench'
 })
-
 const MENU_TITLES = {
+  '/workbench': '工作台首页',
+  '/workbench/reviews': '我的审查',
+  '/workbench/reviews/new': '新建审查',
+  '/workbench/price-match': '清单匹配',
+  '/workbench/price-list': '价格清单',
+  '/workbench/ingest-preview': '入库预览',
+  '/workbench/ontology': '物料本体',
   '/checklists': '标注清单',
   '/coverage': '覆盖率看板',
   '/agents': '数字员工',
   '/app-workshop': '应用工坊',
   '/videos': '视频知识',
-  '/knowledge': '知识库',
+  '/knowledge': '文档知识库',
   '/orgs': '组织管理',
   '/users': '用户管理',
   '/models': '模型配置',
@@ -41,30 +41,47 @@ const MENU_TITLES = {
   '/notice-sites': '公开公示网站',
   '/branding': '品牌设置',
   '/audit': '审计日志',
+  '/issuer/rules': '审查规则库',
+  '/issuer/audit': '审查轨迹',
+  '/menu-admin': '菜单管理',
 }
 const activeTitle = computed(
   () => MENU_TITLES[activeMenu.value] || state.branding.brandName || 'INLOE',
 )
 
+const anyVisible = (keys) => keys.some((k) => menuVisible(k))
 onMounted(() => {
   loadBranding()
-  if (!isLoginPage.value && !state.user) {
-    loadUser().catch(() => {})
+  if (!isLoginPage.value) {
+    loadMenuVisibility().catch(() => {})
+    if (!state.user) loadUser().catch(() => {})
   }
 })
 
+const loggingOut = ref(false)
 async function handleLogout() {
+  if (loggingOut.value) return
+  loggingOut.value = true
   try {
     await signOut()
   } finally {
     ElMessage.success('已退出登录')
     router.replace('/login')
+    loggingOut.value = false
   }
 }
 </script>
 
 <template>
-  <router-view v-if="isLoginPage" />
+  <div v-if="feedback.visible" class="global-progress" role="status" aria-live="polite">
+    <div class="global-progress-bar" />
+  </div>
+  <div v-if="feedback.visible" class="global-status" role="status" aria-live="polite">
+    <span class="global-spinner" />
+    <span>{{ feedback.label }}</span>
+    <span v-if="feedback.elapsed >= 3" class="global-elapsed">已用 {{ feedback.elapsed }} 秒</span>
+  </div>
+  <router-view v-if="isBarePage" />
 
   <el-container v-else class="layout">
     <el-aside class="sidebar" width="216px">
@@ -77,21 +94,36 @@ async function handleLogout() {
       </div>
 
       <el-menu :default-active="activeMenu" router class="nav">
-        <el-menu-item v-if="isReviewer(state.user)" index="/checklists">标注清单</el-menu-item>
-        <el-menu-item index="/coverage">覆盖率看板</el-menu-item>
-        <el-menu-item index="/agents">数字员工</el-menu-item>
-        <el-menu-item index="/app-workshop">应用工坊</el-menu-item>
-        <el-menu-item index="/videos">视频知识</el-menu-item>
-        <el-menu-item index="/notice-sites">公开公示</el-menu-item>
-        <el-menu-item v-if="isAnalyst(state.user)" index="/knowledge">知识库</el-menu-item>
-        <div v-if="isAdmin(state.user)" class="nav-sep" />
-        <el-menu-item v-if="isAdmin(state.user)" index="/orgs">组织管理</el-menu-item>
-        <el-menu-item v-if="isAdmin(state.user)" index="/users">用户管理</el-menu-item>
-        <el-menu-item v-if="isAdmin(state.user)" index="/models">模型配置</el-menu-item>
-        <el-menu-item v-if="isAdmin(state.user)" index="/usage">用量统计</el-menu-item>
-        <el-menu-item v-if="isAdmin(state.user)" index="/flow-templates">流程模板</el-menu-item>
-        <el-menu-item v-if="isAdmin(state.user)" index="/branding">品牌设置</el-menu-item>
-        <el-menu-item v-if="isAdmin(state.user)" index="/audit">审计日志</el-menu-item>
+        <div v-if="anyVisible(['workbench-home','my-reviews','new-review','issuer-rules','issuer-audit','checklists','coverage'])" class="nav-group">招标审查</div>
+        <el-menu-item v-if="menuVisible('workbench-home')" index="/workbench">工作台首页</el-menu-item>
+        <el-menu-item v-if="menuVisible('my-reviews')" index="/workbench/reviews">我的审查</el-menu-item>
+        <el-menu-item v-if="menuVisible('new-review')" index="/workbench/reviews/new">新建审查</el-menu-item>
+        <el-menu-item v-if="menuVisible('issuer-rules')" index="/issuer/rules">审查规则库</el-menu-item>
+        <el-menu-item v-if="menuVisible('issuer-audit')" index="/issuer/audit">审查轨迹</el-menu-item>
+        <el-menu-item v-if="isReviewer(state.user) && menuVisible('checklists')" index="/checklists">标注清单</el-menu-item>
+        <el-menu-item v-if="menuVisible('coverage')" index="/coverage">覆盖率看板</el-menu-item>
+        <div v-if="anyVisible(['price-match','price-list','ingest-preview','ontology'])" class="nav-group">投标报价</div>
+        <el-menu-item v-if="menuVisible('price-match')" index="/workbench/price-match">清单匹配</el-menu-item>
+        <el-menu-item v-if="menuVisible('price-list')" index="/workbench/price-list">价格清单</el-menu-item>
+        <el-menu-item v-if="menuVisible('ingest-preview')" index="/workbench/ingest-preview">入库预览</el-menu-item>
+        <el-menu-item v-if="menuVisible('ontology')" index="/workbench/ontology">物料本体</el-menu-item>
+        <div v-if="anyVisible(['knowledge','videos','agents','app-workshop','notice-sites'])" class="nav-group">知识资产</div>
+        <el-menu-item v-if="isAnalyst(state.user) && menuVisible('knowledge')" index="/knowledge">文档知识库</el-menu-item>
+        <el-menu-item v-if="menuVisible('videos')" index="/videos">视频知识</el-menu-item>
+        <el-menu-item v-if="menuVisible('agents')" index="/agents">数字员工</el-menu-item>
+        <el-menu-item v-if="menuVisible('app-workshop')" index="/app-workshop">应用工坊</el-menu-item>
+        <el-menu-item v-if="menuVisible('notice-sites')" index="/notice-sites">公开公示</el-menu-item>
+        <template v-if="isAdmin(state.user)">
+          <div class="nav-group">系统管理</div>
+          <el-menu-item v-if="menuVisible('orgs')" index="/orgs">组织管理</el-menu-item>
+          <el-menu-item v-if="menuVisible('users')" index="/users">用户管理</el-menu-item>
+          <el-menu-item v-if="menuVisible('models')" index="/models">模型配置</el-menu-item>
+          <el-menu-item v-if="menuVisible('flow-templates')" index="/flow-templates">流程模板</el-menu-item>
+          <el-menu-item v-if="menuVisible('usage')" index="/usage">用量统计</el-menu-item>
+          <el-menu-item v-if="menuVisible('branding')" index="/branding">品牌设置</el-menu-item>
+          <el-menu-item index="/menu-admin">菜单管理</el-menu-item>
+          <el-menu-item v-if="menuVisible('audit')" index="/audit">审计日志</el-menu-item>
+        </template>
       </el-menu>
     </el-aside>
 
@@ -102,13 +134,15 @@ async function handleLogout() {
           <template v-if="state.user">
             <span class="name">{{ state.user.displayName }}</span>
             <el-tag size="small" type="info">{{ roleLabel(state.user.role) }}</el-tag>
-            <el-button link type="primary" @click="handleLogout">退出</el-button>
+            <el-button link type="primary" @click="router.push('/entry?stay=1')">切换入口</el-button>
+            <el-button link type="primary" :loading="loggingOut" @click="handleLogout">退出</el-button>
           </template>
         </div>
       </el-header>
 
       <el-main class="main">
-        <router-view />
+        <!-- key 按路径强制重挂载，避免同组件多路由复用实例导致点击菜单内容不切换 -->
+        <router-view :key="route.path" />
       </el-main>
     </el-container>
   </el-container>
@@ -194,15 +228,23 @@ async function handleLogout() {
   padding: 0 12px !important;
 }
 
+.nav :deep(.el-menu-item) {
+  cursor: pointer;
+}
+
 .nav :deep(.el-menu-item:hover) {
-  background: #f1f3f5;
+  background: #f7f8fa;
 }
 
 .nav :deep(.el-menu-item.is-active) {
-  background: #f1f3f5;
-  font-weight: 600;
+  background: #e8ebef;
+  font-weight: 700;
+  color: #0f1115;
+  box-shadow: inset 3px 0 0 #0f1115;
 }
 
+.nav-group { font-size:11px; font-weight:700; letter-spacing:.08em; color:#9aa0a8; padding:14px 12px 6px; }
+.nav-group:first-child { padding-top:2px; }
 .nav-sep {
   height: 1px;
   margin: 8px 8px 10px;
@@ -269,6 +311,7 @@ async function handleLogout() {
   box-sizing: border-box;
 }
 
+
 @media (max-width: 760px) {
   .layout {
     flex-direction: column;
@@ -301,7 +344,9 @@ async function handleLogout() {
     padding: 0 10px !important;
   }
 
-  .nav-sep {
+  .nav-group { font-size:11px; font-weight:700; letter-spacing:.08em; color:#9aa0a8; padding:14px 12px 6px; }
+.nav-group:first-child { padding-top:2px; }
+.nav-sep {
     display: none;
   }
 

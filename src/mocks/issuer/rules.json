@@ -1,0 +1,45 @@
+{
+  "list": [
+    {
+      "ruleId": "1.6.1",
+      "ruleName": "投标保证金比例与金额上限",
+      "partLabel": "第一部分 合规性审核",
+      "dimensionLabel": "保证金",
+      "riskLevel": "FATAL",
+      "judgeType": "A",
+      "applicableMethods": [
+        "公开招标",
+        "邀请招标",
+        "竞价"
+      ],
+      "enabled": true,
+      "basisSummary": "法规依据 1 条（条号待法务核对）",
+      "allowedActions": [
+        "VIEW",
+        "TOGGLE",
+        "EDIT_THRESHOLD"
+      ]
+    },
+    {
+      "ruleId": "1.1.2",
+      "ruleName": "注册资本门槛与预算比例",
+      "partLabel": "第一部分 合规性审核",
+      "dimensionLabel": "资格要求",
+      "riskLevel": "SERIOUS",
+      "judgeType": "A",
+      "applicableMethods": [
+        "全部"
+      ],
+      "enabled": true,
+      "basisSummary": "经验阈值（依据待确认）",
+      "allowedActions": [
+        "VIEW",
+        "TOGGLE",
+        "EDIT_THRESHOLD"
+      ]
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "total": 108
+}

@@ -1,0 +1,105 @@
+{
+  "reviewId": "rev_20261229_001",
+  "projectName": "某单位信息化设备采购项目（构造样例）",
+  "procurementMethod": "OPEN_TENDER",
+  "procurementMethodLabel": "公开招标",
+  "category": "GOODS",
+  "categoryLabel": "货物",
+  "budgetAmount": 5000000,
+  "budgetLabel": "500 万元",
+  "status": "RECTIFYING",
+  "statusLabel": "整改中",
+  "handler": {
+    "userId": "u_handler_a",
+    "name": "经办人A（构造）",
+    "dept": "采购部门"
+  },
+  "currentDocument": {
+    "documentId": "doc_v1",
+    "fileName": "信息化设备采购文件_v1.docx",
+    "versionNo": 1,
+    "contentHash": "sha256:9f2c…a41b（构造）",
+    "parseStatus": "PARSED",
+    "uploadedBy": "经办人A（构造）",
+    "uploadedAt": "2026-12-29T09:12:00+08:00"
+  },
+  "currentRun": {
+    "runId": "run_001_r1",
+    "roundNo": 1,
+    "ruleReleaseId": "rel_v1_0",
+    "ruleReleaseLabel": "v1.0-试点版（构造）",
+    "startedAt": "2026-12-29T09:15:00+08:00",
+    "finishedAt": "2026-12-29T09:16:30+08:00",
+    "coverage": {
+      "applicableRuleCount": 78,
+      "hitRuleCount": 10,
+      "passRuleCount": 61,
+      "naRuleCount": 4,
+      "unjudgedRuleCount": 2,
+      "skippedRuleCount": 1,
+      "byJudgeType": {
+        "A": {
+          "applicable": 42,
+          "hit": 8,
+          "pass": 31,
+          "na": 1,
+          "unjudged": 1,
+          "skipped": 1
+        },
+        "B": {
+          "applicable": 18,
+          "hit": 1,
+          "pass": 15,
+          "na": 2,
+          "unjudged": 0,
+          "skipped": 0
+        },
+        "C": {
+          "applicable": 18,
+          "hit": 1,
+          "pass": 15,
+          "na": 1,
+          "unjudged": 1,
+          "skipped": 0
+        }
+      },
+      "declaration": "本次审查覆盖适用规则 78 条（A 类硬规则 42 条、B 类语义提示 18 条、C 类数据预警 18 条）；未判定 2 条、停用跳过 1 条，详见逐条规则结果。本报告为辅助审查风险提示，不替代法定审查。"
+    }
+  },
+  "overallConclusion": "NOT_RECOMMEND",
+  "overallConclusionLabel": "不建议发布（风险提示）",
+  "summary": {
+    "byRiskLevel": {
+      "FATAL": 4,
+      "SERIOUS": 3,
+      "GENERAL": 2,
+      "ADVISORY": 1
+    },
+    "byDisposition": {
+      "BLOCKER": 3,
+      "MUST_FIX": 3,
+      "SHOULD_FIX": 2,
+      "OPTIMIZE": 2
+    },
+    "byThresholdKind": {
+      "REGULATION": 6,
+      "EXPERIENCE": 4
+    },
+    "pendingConfirmCount": 5,
+    "unclosedCount": 7,
+    "rectifiedCount": 1
+  },
+  "allowedActions": [
+    "VIEW_REPORT",
+    "RECTIFY",
+    "UPLOAD_NEW_VERSION",
+    "EXPORT"
+  ],
+  "confirmPolicy": {
+    "mode": "REVIEWER_ALL",
+    "modeLabel": "审核人全确认（试点期方案乙，待确认）",
+    "selfConfirmForbidden": true,
+    "currentUserCanConfirm": false,
+    "cannotConfirmReason": "您是本文件经办人，不能确认自己文件的命中项（不能自批）；确认由审核人完成，您可逐条整改并标记状态。"
+  }
+}

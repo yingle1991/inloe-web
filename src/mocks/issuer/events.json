@@ -1,0 +1,35 @@
+{
+  "findingId": "f_001",
+  "events": [
+    {
+      "eventId": "e_001",
+      "action": "CREATED",
+      "actionLabel": "系统命中",
+      "operator": "系统判定",
+      "at": "2026-12-29T09:16:30+08:00",
+      "fromStatus": null,
+      "toStatus": "待确认",
+      "reason": "A 类硬规则命中，实测 3.0%＞2%"
+    },
+    {
+      "eventId": "e_002",
+      "action": "CONFIRM_ACCEPT",
+      "actionLabel": "确认采纳",
+      "operator": "审核人B（构造）",
+      "at": "2026-12-29T10:02:00+08:00",
+      "fromStatus": "待确认",
+      "toStatus": "已采纳",
+      "reason": "比例超标属实，退回整改。"
+    },
+    {
+      "eventId": "e_003",
+      "action": "RECTIFY_START",
+      "actionLabel": "整改中",
+      "operator": "经办人A（构造）",
+      "at": "2026-12-29T10:20:00+08:00",
+      "fromStatus": "已采纳",
+      "toStatus": "整改中",
+      "reason": null
+    }
+  ]
+}

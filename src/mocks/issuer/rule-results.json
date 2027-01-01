@@ -1,0 +1,48 @@
+{
+  "runId": "run_001_r1",
+  "total": 78,
+  "list": [
+    {
+      "ruleId": "1.6.1",
+      "ruleName": "投标保证金比例与金额上限",
+      "result": "hit",
+      "findingCount": 1,
+      "reason": null
+    },
+    {
+      "ruleId": "1.1.1",
+      "ruleName": "所有制形式限制",
+      "result": "pass",
+      "findingCount": 0,
+      "reason": "已查无命中"
+    },
+    {
+      "ruleId": "1.4.3",
+      "ruleName": "单一来源适用条件",
+      "result": "na",
+      "findingCount": 0,
+      "reason": "本项目为公开招标，不适用"
+    },
+    {
+      "ruleId": "4.2.2",
+      "ruleName": "最高限价与市场价偏离",
+      "result": "unjudged",
+      "findingCount": 0,
+      "reason": "数据不足，未判定（市场价数据源未接入）"
+    },
+    {
+      "ruleId": "3.4",
+      "ruleName": "业绩金额与预算比例",
+      "result": "unjudged",
+      "findingCount": 0,
+      "reason": "字段缺失，未判定（业绩金额未抽取到）"
+    },
+    {
+      "ruleId": "1.7.2",
+      "ruleName": "廉洁纪律示例条目（构造）",
+      "result": "skipped",
+      "findingCount": 0,
+      "reason": "规则已停用跳过（停用理由见规则库变更记录）"
+    }
+  ]
+}

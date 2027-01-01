@@ -12,7 +12,12 @@ export default defineConfig({
       // /login 页面属于后端表单登录页，SPA 自有 /login 路由，这里只转发其 POST/其余路径
       '/api': { target, changeOrigin: false },
       '/logout': { target, changeOrigin: false },
-      '/workbench': { target, changeOrigin: false },
+      // /workbench 归前端业务端；后端服务端页（任务/投标等）按子路径转发避冲突
+      '/workbench/tasks': { target, changeOrigin: false },
+      '/workbench/bid': { target, changeOrigin: false },
+      '/workbench/materials': { target, changeOrigin: false },
+      '/workbench/hr': { target, changeOrigin: false },
+      '/workbench/approvals': { target, changeOrigin: false },
     },
   },
 })

@@ -1,0 +1,100 @@
+{
+  "fromRunId": "run_001_r1",
+  "toRunId": "run_001_r2",
+  "ruleReleaseLabel": "v1.0-试点版（构造，沿用上轮锁定版本）",
+  "groups": {
+    "added": [
+      {
+        "findingId": "f_101",
+        "ruleId": "3.1",
+        "ruleName": "时间链：澄清截止与投标截止间隔",
+        "disposition": "MUST_FIX",
+        "riskLevel": "SERIOUS",
+        "thresholdKind": "REGULATION",
+        "hitExplanation": "复审新增：顺延投标截止后澄清截止未同步调整，间隔不足（构造）。",
+        "allowedActions": [
+          "VIEW"
+        ]
+      }
+    ],
+    "persisting": [
+      {
+        "findingId": "f_102",
+        "prevFindingId": "f_002",
+        "ruleId": "1.5.1",
+        "ruleName": "等标期（发售至投标截止）",
+        "disposition": "BLOCKER",
+        "riskLevel": "FATAL",
+        "thresholdKind": "REGULATION",
+        "matchType": "EXACT",
+        "matchLabel": "仍命中（证据指纹精确配对）",
+        "measuredValue": "12 天",
+        "thresholdValue": "≥20 天",
+        "allowedActions": [
+          "VIEW",
+          "RECTIFY"
+        ]
+      }
+    ],
+    "suspectedFixed": [
+      {
+        "findingId": null,
+        "prevFindingId": "f_003",
+        "ruleId": "1.1.4",
+        "ruleName": "地域限制性资格条件",
+        "disposition": "BLOCKER",
+        "riskLevel": "FATAL",
+        "thresholdKind": "REGULATION",
+        "matchType": "DISAPPEARED",
+        "matchLabel": "疑似已整改，待人工确认（关键词类不自动判复审通过）",
+        "allowedActions": [
+          "VIEW",
+          "CONFIRM_FIXED"
+        ]
+      },
+      {
+        "prevFindingId": "f_001",
+        "ruleId": "1.6.1",
+        "ruleName": "投标保证金比例与金额上限",
+        "disposition": "BLOCKER",
+        "riskLevel": "FATAL",
+        "thresholdKind": "REGULATION",
+        "matchType": "AUTO_PASSED",
+        "matchLabel": "复审通过（A 类数值类，实测已降至 2.0%）",
+        "measuredValue": "2.0%（10 万元）",
+        "thresholdValue": "≤2% 且 ≤80 万元",
+        "allowedActions": [
+          "VIEW"
+        ]
+      }
+    ],
+    "pendingManualLink": [
+      {
+        "findingId": "f_103",
+        "prevFindingId": null,
+        "ruleId": "2.1",
+        "ruleName": "完整性矩阵：异议提出渠道与时限要素",
+        "disposition": "SHOULD_FIX",
+        "riskLevel": "SERIOUS",
+        "thresholdKind": "REGULATION",
+        "matchType": "FUZZY",
+        "matchLabel": "待人工关联（原文已改写，相似度配对不确定）",
+        "candidatePrevFindingIds": [
+          "f_007"
+        ],
+        "allowedActions": [
+          "VIEW",
+          "LINK_MANUALLY"
+        ]
+      }
+    ]
+  },
+  "counts": {
+    "added": 1,
+    "persisting": 4,
+    "suspectedFixed": 3,
+    "pendingManualLink": 1,
+    "autoPassed": 1,
+    "invalidated": 0
+  }
+}

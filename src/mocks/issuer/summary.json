@@ -1,0 +1,23 @@
+{
+  "reviewId": "rev_20261229_001",
+  "projectName": "某单位信息化设备采购项目（构造样例）",
+  "documentHash": "sha256:9f2c…a41b（构造）",
+  "ruleReleaseLabel": "v1.0-试点版（构造）",
+  "overallConclusionLabel": "不建议发布（风险提示）",
+  "byRiskLevel": {
+    "FATAL": 4,
+    "SERIOUS": 3,
+    "GENERAL": 2,
+    "ADVISORY": 1
+  },
+  "unclosedCount": 7,
+  "rectifiedCount": 1,
+  "exports": [
+    {
+      "exportedBy": "审核人B（构造）",
+      "exportedAt": "2026-12-29T11:30:00+08:00",
+      "format": "CSV",
+      "purpose": "会签材料（构造）"
+    }
+  ]
+}

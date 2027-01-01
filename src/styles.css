@@ -184,3 +184,13 @@ body {
     display: none;
   }
 }
+
+/* 全局请求反馈（看板#63） */
+.global-progress{pointer-events:none;position:fixed;top:0;left:0;right:0;height:4px;z-index:3000;background:rgba(37,99,235,.15);overflow:hidden}
+.global-progress-bar{height:100%;width:40%;background:#2563eb;border-radius:2px;animation:global-slide 1.1s ease-in-out infinite}
+@keyframes global-slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.global-status{pointer-events:none;position:fixed;right:20px;bottom:20px;z-index:3000;display:flex;align-items:center;gap:10px;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;max-width:min(92vw,480px)}
+.global-spinner{width:18px;height:18px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:global-spin .8s linear infinite}
+@keyframes global-spin{to{transform:rotate(360deg)}}
+.global-elapsed{opacity:.75;white-space:nowrap}
+.el-button.is-loading{cursor:wait}

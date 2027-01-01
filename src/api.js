@@ -1,6 +1,8 @@
 /**
  * INLOE 业务 API 客户端：会话 Cookie + CSRF，经 Vite 代理同源访问。
  */
+import { beginFeedback } from './feedback'
+
 export class ApiError extends Error {
   constructor(status, code, message) {
     super(message || '请求失败')
@@ -33,6 +35,10 @@ async function ensureCsrf(force = false) {
 }
 
 export async function request(method, url, body) {
+  const endFeedback = beginFeedback(method, url)
+  try { return await requestInner(method, url, body) } finally { endFeedback() }
+}
+async function requestInner(method, url, body) {
   const headers = { Accept: 'application/json' }
   const opts = { method, credentials: 'include', headers }
   if (body !== undefined) {
@@ -61,6 +67,29 @@ export async function request(method, url, body) {
 
 function isJson(res) {
   return (res.headers.get('Content-Type') || '').includes('application/json')
+}
+
+/** multipart 上传（文件字段名 file）：同源 Cookie + CSRF，响应同 request 的 JSON 口径。 */
+export async function requestForm(url, formData) {
+  const endFeedback = beginFeedback('POST', url)
+  try { return await requestFormInner(url, formData) } finally { endFeedback() }
+}
+async function requestFormInner(url, formData) {
+  const token = await ensureCsrf()
+  const headers = { Accept: 'application/json', [token.headerName]: token.token }
+  let res = await fetch(url, { method: 'POST', credentials: 'include', headers, body: formData })
+  if (res.status === 403 && !isJson(res)) {
+    const fresh = await ensureCsrf(true)
+    headers[fresh.headerName] = fresh.token
+    res = await fetch(url, { method: 'POST', credentials: 'include', headers, body: formData })
+  }
+  if (res.status === 401) {
+    cachedUser = null
+    throw new ApiError(401, 'AUTH_REQUIRED', '请先登录')
+  }
+  if (!res.ok) throw await parseError(res)
+  if (res.status === 204) return null
+  return isJson(res) ? res.json() : res.text()
 }
 
 export async function login(username, password) {
@@ -596,6 +625,10 @@ export function updateNoticeSiteSchedule(body) {
 // ---------- 文件下载 ----------
 
 export async function download(url, rowsHeader = 'X-Coverage-Rows') {
+  const endFeedback = beginFeedback('GET', url)
+  try { return await downloadInner(url, rowsHeader) } finally { endFeedback() }
+}
+async function downloadInner(url, rowsHeader) {
   const res = await fetch(url, { credentials: 'include' })
   if (!res.ok) throw await parseError(res)
   const blob = await res.blob()

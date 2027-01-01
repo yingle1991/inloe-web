@@ -1,0 +1,57 @@
+{
+  "list": [
+    {
+      "reviewId": "rev_20261229_001",
+      "projectName": "某单位信息化设备采购项目（构造样例）",
+      "procurementMethodLabel": "公开招标",
+      "categoryLabel": "货物",
+      "budgetLabel": "500 万元",
+      "documentVersionNo": 1,
+      "roundNo": 1,
+      "statusLabel": "整改中",
+      "overallConclusion": "NOT_RECOMMEND",
+      "overallConclusionLabel": "不建议发布（风险提示）",
+      "byRiskLevel": {
+        "FATAL": 4,
+        "SERIOUS": 3,
+        "GENERAL": 2,
+        "ADVISORY": 1
+      },
+      "unclosedCount": 7,
+      "handlerName": "经办人A（构造）",
+      "updatedAt": "2026-12-29T11:00:00+08:00",
+      "allowedActions": [
+        "VIEW_REPORT",
+        "RECTIFY",
+        "VOID"
+      ]
+    },
+    {
+      "reviewId": "rev_20261220_004",
+      "projectName": "某单位办公场所维修服务采购（构造样例）",
+      "procurementMethodLabel": "询比价",
+      "categoryLabel": "服务",
+      "budgetLabel": "80 万元",
+      "documentVersionNo": 2,
+      "roundNo": 2,
+      "statusLabel": "待复审",
+      "overallConclusion": "RECTIFY_THEN_PUBLISH",
+      "overallConclusionLabel": "整改后发布（风险提示）",
+      "byRiskLevel": {
+        "FATAL": 0,
+        "SERIOUS": 2,
+        "GENERAL": 3,
+        "ADVISORY": 1
+      },
+      "unclosedCount": 1,
+      "handlerName": "经办人C（构造）",
+      "updatedAt": "2026-12-26T15:30:00+08:00",
+      "allowedActions": [
+        "VIEW_REPORT"
+      ]
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "total": 2
+}
