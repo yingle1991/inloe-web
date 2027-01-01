@@ -20,6 +20,9 @@ async function parseError(res) {
     if (body && body.error) {
       return new ApiError(res.status, body.error.code, body.error.message)
     }
+    if (body && (body.code || body.message)) {
+      return new ApiError(res.status, body.code || `HTTP_${res.status}`, body.message || res.statusText)
+    }
   } catch {
     // 非 JSON（如 CSRF 拒绝的纯文本 403）
   }

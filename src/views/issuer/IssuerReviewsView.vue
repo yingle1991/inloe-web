@@ -1,24 +1,38 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listReviews, voidReview } from '../../api/issuer'
 
+const route = useRoute()
 const router = useRouter()
 const rows = ref([])
 const keyword = ref('')
+const projectId = ref(route.query.projectId ? String(route.query.projectId) : '')
+const projectLabel = ref(route.query.projectName ? String(route.query.projectName) : '')
 const loading = ref(true)
 const voiding = ref('')
 
 async function load() {
   loading.value = true
   try {
-    rows.value = (await listReviews({ keyword: keyword.value })).list
+    rows.value = (await listReviews({ keyword: keyword.value, projectId: projectId.value })).list
   } catch (e) { ElMessage.error(e.message || '查询失败') } finally {
     loading.value = false
   }
 }
 onMounted(load)
+
+function newReview() {
+  router.push({ path: '/workbench/reviews/new', query: projectId.value ? { projectId: projectId.value } : {} })
+}
+
+function clearProject() {
+  projectId.value = ''
+  projectLabel.value = ''
+  router.replace({ path: route.path })
+  load()
+}
 
 async function onVoid(row) {
   const { value } = await ElMessageBox.prompt('作废必填原因，轨迹保留不删除', '作废审查', {
@@ -36,7 +50,10 @@ async function onVoid(row) {
     <div class="bar">
       <el-input v-model="keyword" placeholder="项目名搜索" clearable style="width: 260px" @keyup.enter="load" />
       <el-button :loading="loading" @click="load">查询</el-button>
-      <el-button type="primary" @click="router.push('/workbench/reviews/new')">新建审查</el-button>
+      <el-button type="primary" @click="newReview">新建审查</el-button>
+      <el-tag v-if="projectId" closable type="info" @close="clearProject">
+        按项目筛选：{{ projectLabel || projectId }}
+      </el-tag>
     </div>
     <el-table v-loading="loading" :data="rows" empty-text="暂无审查，点击新建审查发起">
       <el-table-column prop="projectName" label="项目" min-width="220" />

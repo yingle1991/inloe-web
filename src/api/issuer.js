@@ -65,6 +65,8 @@ const state = {
   findings: clone(findings),
   reviews: clone(reviews),
   rules: clone(rules),
+  projects: [],
+  projectDocuments: [],
 }
 
 export const PROCUREMENT_METHODS = {
@@ -85,7 +87,7 @@ const CONFIRM_DOWN = { ACCEPT: 'accept', REJECT: 'reject', KEEP_WITH_REASON: 'ke
 const RECTIFY_UP = { pending: 'NOT_STARTED', partial: 'PARTIAL', done: 'DONE', kept: 'NOT_APPLICABLE' }
 const RECTIFY_DOWN = { NOT_STARTED: 'pending', IN_PROGRESS: 'pending', PARTIAL: 'partial', DONE: 'done', NOT_APPLICABLE: 'kept' }
 const STATUS_LABEL = {
-  draft: '草稿', running: '审查中', confirming: '待确认', rectifying: '整改中',
+  draft: '草稿', pending: '待审查', running: '审查中', confirming: '待确认', rectifying: '整改中',
   rechecking: '待复审', completed: '已完成', void: '已作废', voided: '已作废',
 }
 const TODO_LABEL = { confirm: '待确认', rectify: '待整改', recheck: '待复审' }
@@ -189,11 +191,70 @@ export async function getTodos() {
   }
 }
 
+// ---------- 招采项目与项目文件（复用招标工作台同一上传解析通道） ----------
+export async function listProjects(params = {}) {
+  if (ISSUER_MOCK) return delay({ list: state.projects, total: state.projects.length })
+  const body = await call('GET', `/api/projects${qs({ limit: 200, ...params })}`)
+  const items = Array.isArray(body) ? body : body?.items || []
+  return { list: items, total: body?.total ?? items.length }
+}
+
+export async function createProject(payload) {
+  if (ISSUER_MOCK) {
+    const item = {
+      projectId: 'prj_mock_' + Date.now(),
+      name: payload.name,
+      code: payload.code || null,
+      buyer: payload.buyer || null,
+      stage: payload.stage || 'tender',
+      bidderRole: payload.bidderRole || 'TENDERER',
+    }
+    state.projects.unshift(item)
+    return delay(item)
+  }
+  return call('POST', '/api/projects', { bidderRole: 'TENDERER', ...payload })
+}
+
+export async function listProjectDocuments(projectId, kind = 'tender') {
+  if (ISSUER_MOCK) {
+    const list = state.projectDocuments.filter((d) => d.projectId === projectId && d.kind === kind)
+    return delay({ list, total: list.length })
+  }
+  const body = await call('GET', `/api/projects/${enc(projectId)}/documents${qs({ kind })}`)
+  const items = Array.isArray(body) ? body : body?.items || []
+  return { list: items, total: body?.total ?? items.length }
+}
+
+export async function uploadProjectDocument(projectId, file, { kind = 'tender', subject = '', version = '' } = {}) {
+  if (ISSUER_MOCK) {
+    const item = {
+      documentId: 'doc_mock_' + Date.now(),
+      projectId,
+      filename: file?.name || '未命名文件',
+      kind,
+      subject: subject || null,
+      version: version || null,
+      status: 'READY',
+      parseStatus: 'PARSED',
+      blockCount: 1,
+    }
+    state.projectDocuments.unshift(item)
+    return delay(item)
+  }
+  const form = new FormData()
+  form.append('file', file)
+  return unwrap(await requestForm(
+    `/api/projects/${enc(projectId)}/documents${qs({ kind, subject, version })}`,
+    form,
+  ))
+}
+
 // ---------- 审查任务（5） ----------
 export async function listReviews(params = {}) {
   if (ISSUER_MOCK) {
     let list = state.reviews.list
     if (params.keyword) list = list.filter((r) => r.projectName.includes(params.keyword))
+    if (params.projectId) list = list.filter((r) => r.projectId === params.projectId)
     if (params.statusLabel) list = list.filter((r) => r.statusLabel === params.statusLabel)
     if (params.status) list = list.filter((r) => r.status === params.status)
     return delay({ list, page: 1, pageSize: 20, total: list.length })
@@ -253,11 +314,12 @@ export async function getReview(id) {
   }
 }
 
-/** payload: {projectName, procurementMethod, category, budgetAmount, publishDate, bidDeadline, ...} */
+/** payload: {projectId, projectName, procurementMethod, category, budgetAmount, ...} */
 export async function createReview(payload) {
   if (ISSUER_MOCK) {
     const item = {
       reviewId: 'rev_mock_' + Date.now(),
+      projectId: payload.projectId,
       projectName: payload.projectName,
       procurementMethod: payload.procurementMethod,
       procurementMethodLabel:
@@ -283,8 +345,9 @@ export async function createReview(payload) {
     state.reviews.list.unshift(item)
     return delay(item)
   }
-  // 后端实际：title/purchaseMethod(中文)/category(中文)/budgetAmount(元)；日期字段后端未接，不传
+  // 后端实际：title/purchaseMethod(中文)/category(中文)/budgetAmount(元)/projectId；日期字段后端未接，不传
   const body = {
+    projectId: payload.projectId,
     title: payload.projectName,
     purchaseMethod: PROCUREMENT_METHODS[payload.procurementMethod] || payload.procurementMethod,
     category: CATEGORIES[payload.category] || payload.category,
@@ -307,6 +370,14 @@ export async function uploadDocument(reviewId, file) {
   form.append('file', file) // 字段名 file 已实探确认（错字段名 400、file 进业务校验）
   const doc = unwrap(await requestForm(`/api/issuer/reviews/${enc(reviewId)}/documents`, form))
   return { ...doc, documentId: doc?.documentId || doc?.id || doc?.currentDocumentId || '' }
+}
+
+/** 绑定项目已解析文件版本（复用 bid_block，不重复上传解析）。 */
+export async function bindReviewDocument(reviewId, documentId) {
+  if (ISSUER_MOCK) {
+    return delay({ reviewId, currentDocumentId: documentId, currentVersionNo: 1, status: 'pending' })
+  }
+  return normReview(await call('POST', `/api/issuer/reviews/${enc(reviewId)}/documents/${enc(documentId)}`))
 }
 
 export async function voidReview(id, reason) {
