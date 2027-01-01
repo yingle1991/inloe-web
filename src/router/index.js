@@ -17,7 +17,7 @@ const routes = [
   {
     path: '/checklists',
     name: 'checklists',
-    component: () => import('../views/ChecklistListView.vue'),
+    component: () => import('../views/tabs/ChecklistsTabs.vue'),
   },
   {
     path: '/checklists/:profileId',
@@ -27,47 +27,47 @@ const routes = [
   {
     path: '/coverage',
     name: 'coverage',
-    component: () => import('../views/CoverageView.vue'),
+    redirect: '/checklists?tab=coverage',
   },
   {
     path: '/agents',
     name: 'agents',
-    component: () => import('../views/DigitalEmployeesView.vue'),
+    component: () => import('../views/tabs/AgentsTabs.vue'),
   },
   {
     path: '/app-workshop',
     name: 'app-workshop',
-    component: () => import('../views/AppWorkshopView.vue'),
+    redirect: '/agents?tab=workshop',
   },
   {
     path: '/knowledge',
     name: 'knowledge',
-    component: () => import('../views/KnowledgeView.vue'),
+    component: () => import('../views/tabs/KnowledgeTabs.vue'),
   },
   {
     path: '/videos',
     name: 'videos',
-    component: () => import('../views/VideoKnowledgeView.vue'),
+    redirect: '/knowledge?tab=videos',
   },
   {
     path: '/orgs',
     name: 'orgs',
-    component: () => import('../views/OrgManagementView.vue'),
+    component: () => import('../views/tabs/OrgUsersTabs.vue'),
   },
   {
     path: '/users',
     name: 'users',
-    component: () => import('../views/UserManagementView.vue'),
+    redirect: '/orgs?tab=users',
   },
   {
     path: '/models',
     name: 'models',
-    component: () => import('../views/ModelProvidersView.vue'),
+    component: () => import('../views/tabs/ModelUsageTabs.vue'),
   },
   {
     path: '/usage',
     name: 'usage',
-    component: () => import('../views/TokenUsageView.vue'),
+    redirect: '/models?tab=usage',
   },
   {
     path: '/flow-templates',
@@ -82,17 +82,17 @@ const routes = [
   {
     path: '/branding',
     name: 'branding',
-    component: () => import('../views/BrandingView.vue'),
+    component: () => import('../views/tabs/SystemSettingsTabs.vue'),
   },
   {
     path: '/menu-admin',
     name: 'menu-admin',
-    component: () => import('../views/MenuAdminView.vue'),
+    redirect: '/branding?tab=menu',
   },
   {
     path: '/audit',
     name: 'audit',
-    component: () => import('../views/AuditLogView.vue'),
+    redirect: '/branding?tab=audit',
   },
   // 业务端（采购/审计业务人员）：独立工作台壳
   {
@@ -123,25 +123,22 @@ const routes = [
   {
     path: '/workbench/price-match',
     name: 'workbench-price-match',
-    component: () => import('../views/PriceMatchView.vue'),
-    props: { section: 'match' },
+    component: () => import('../views/tabs/PricingTabs.vue'),
   },
   {
     path: '/workbench/price-list',
     name: 'workbench-price-list',
-    component: () => import('../views/PriceListView.vue'),
+    redirect: '/workbench/price-match?tab=list',
   },
   {
     path: '/workbench/ingest-preview',
     name: 'workbench-ingest-preview',
-    component: () => import('../views/PriceMatchView.vue'),
-    props: { section: 'ingest' },
+    redirect: '/workbench/price-match?tab=ingest',
   },
   {
     path: '/workbench/ontology',
     name: 'workbench-ontology',
-    component: () => import('../views/PriceMatchView.vue'),
-    props: { section: 'ontology' },
+    redirect: '/workbench/price-match?tab=ontology',
   },
   // 旧业务路径重定向兼容
   { path: '/issuer', redirect: '/workbench' },
@@ -153,12 +150,12 @@ const routes = [
   {
     path: '/issuer/rules',
     name: 'issuer-rules',
-    component: () => import('../views/issuer/IssuerRulesView.vue'),
+    component: () => import('../views/tabs/IssuerConfigTabs.vue'),
   },
   {
     path: '/issuer/audit',
     name: 'issuer-audit',
-    component: () => import('../views/issuer/IssuerAuditView.vue'),
+    redirect: '/issuer/rules?tab=audit',
   },
   { path: '/:pathMatch(.*)*', redirect: '/entry' },
 ]

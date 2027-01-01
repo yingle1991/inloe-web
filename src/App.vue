@@ -13,41 +13,37 @@ const router = useRouter()
 const isLoginPage = computed(() => route.name === 'login')
 const isBarePage = computed(() => isLoginPage.value || route.meta.layout === 'bare')
 const activeMenu = computed(() => {
-  const paths = ['/workbench/price-match','/workbench/price-list','/workbench/ingest-preview','/workbench/ontology',
-    '/workbench/reviews/new','/workbench/reviews','/issuer/rules','/issuer/audit','/checklists',
-    '/coverage','/knowledge','/videos','/agents','/app-workshop','/orgs','/users','/models','/usage','/branding',
-    '/flow-templates','/notice-sites','/menu-admin','/audit','/workbench']
+  const paths = ['/workbench/reviews', '/workbench/price-match', '/issuer/rules', '/checklists',
+    '/knowledge', '/agents', '/orgs', '/models', '/branding', '/flow-templates', '/notice-sites', '/workbench']
   return paths.find((x) => route.path === x || route.path.startsWith(x + '/')) || '/workbench'
 })
 const MENU_TITLES = {
   '/workbench': '工作台首页',
-  '/workbench/reviews': '我的审查',
-  '/workbench/reviews/new': '新建审查',
-  '/workbench/price-match': '清单匹配',
-  '/workbench/price-list': '价格清单',
-  '/workbench/ingest-preview': '入库预览',
-  '/workbench/ontology': '物料本体',
-  '/checklists': '标注清单',
-  '/coverage': '覆盖率看板',
-  '/agents': '数字员工',
-  '/app-workshop': '应用工坊',
-  '/videos': '视频知识',
-  '/knowledge': '文档知识库',
-  '/orgs': '组织管理',
-  '/users': '用户管理',
-  '/models': '模型配置',
-  '/usage': '用量统计',
-  '/flow-templates': '流程模板',
-  '/notice-sites': '公开公示网站',
-  '/branding': '品牌设置',
-  '/audit': '审计日志',
+  '/workbench/reviews': '审查与发布',
   '/issuer/rules': '审查规则库',
-  '/issuer/audit': '审查轨迹',
-  '/menu-admin': '菜单管理',
+  '/workbench/price-match': '报价',
+  '/checklists': '标注清单',
+  '/knowledge': '知识库',
+  '/agents': '数字员工',
+  '/flow-templates': '流程模板',
+  '/notice-sites': '公开公示',
+  '/orgs': '组织与用户',
+  '/models': '模型与用量',
+  '/branding': '系统设置',
 }
 const activeTitle = computed(
   () => MENU_TITLES[activeMenu.value] || state.branding.brandName || 'INLOE',
 )
+
+// 旧版业务工作台（后端 SSR 页）仍挂在 /workbench 子路径下，点击走整页跳转，避免被 SPA 路由兜底吞掉
+const SSR_WORKBENCH = /^\/workbench\/(tasks|bid|materials|hr|approvals)(\/|$)/
+function onMenuSelect(index) {
+  if (SSR_WORKBENCH.test(index)) {
+    window.location.assign(index)
+    return
+  }
+  router.push(index)
+}
 
 const anyVisible = (keys) => keys.some((k) => menuVisible(k))
 onMounted(() => {
@@ -93,36 +89,40 @@ async function handleLogout() {
         </div>
       </div>
 
-      <el-menu :default-active="activeMenu" router class="nav">
-        <div v-if="anyVisible(['workbench-home','my-reviews','new-review','issuer-rules','issuer-audit','checklists','coverage'])" class="nav-group">招标审查</div>
+      <el-menu :default-active="activeMenu" class="nav" @select="onMenuSelect">
         <el-menu-item v-if="menuVisible('workbench-home')" index="/workbench">工作台首页</el-menu-item>
-        <el-menu-item v-if="menuVisible('my-reviews')" index="/workbench/reviews">我的审查</el-menu-item>
-        <el-menu-item v-if="menuVisible('new-review')" index="/workbench/reviews/new">新建审查</el-menu-item>
-        <el-menu-item v-if="menuVisible('issuer-rules')" index="/issuer/rules">审查规则库</el-menu-item>
-        <el-menu-item v-if="menuVisible('issuer-audit')" index="/issuer/audit">审查轨迹</el-menu-item>
-        <el-menu-item v-if="isReviewer(state.user) && menuVisible('checklists')" index="/checklists">标注清单</el-menu-item>
-        <el-menu-item v-if="menuVisible('coverage')" index="/coverage">覆盖率看板</el-menu-item>
-        <div v-if="anyVisible(['price-match','price-list','ingest-preview','ontology'])" class="nav-group">投标报价</div>
-        <el-menu-item v-if="menuVisible('price-match')" index="/workbench/price-match">清单匹配</el-menu-item>
-        <el-menu-item v-if="menuVisible('price-list')" index="/workbench/price-list">价格清单</el-menu-item>
-        <el-menu-item v-if="menuVisible('ingest-preview')" index="/workbench/ingest-preview">入库预览</el-menu-item>
-        <el-menu-item v-if="menuVisible('ontology')" index="/workbench/ontology">物料本体</el-menu-item>
-        <div v-if="anyVisible(['knowledge','videos','agents','app-workshop','notice-sites'])" class="nav-group">知识资产</div>
-        <el-menu-item v-if="isAnalyst(state.user) && menuVisible('knowledge')" index="/knowledge">文档知识库</el-menu-item>
-        <el-menu-item v-if="menuVisible('videos')" index="/videos">视频知识</el-menu-item>
-        <el-menu-item v-if="menuVisible('agents')" index="/agents">数字员工</el-menu-item>
-        <el-menu-item v-if="menuVisible('app-workshop')" index="/app-workshop">应用工坊</el-menu-item>
-        <el-menu-item v-if="menuVisible('notice-sites')" index="/notice-sites">公开公示</el-menu-item>
+
+        <template v-if="anyVisible(['tender-projects','tender-reviews','issuer-rules','tender-eval'])">
+          <div class="nav-group">招标</div>
+          <el-menu-item v-if="menuVisible('tender-projects')" index="/workbench/bid">招标项目</el-menu-item>
+          <el-menu-item v-if="menuVisible('tender-reviews')" index="/workbench/reviews">审查与发布</el-menu-item>
+          <el-menu-item v-if="menuVisible('issuer-rules')" index="/issuer/rules">审查规则库</el-menu-item>
+          <el-menu-item v-if="menuVisible('tender-eval')" index="/workbench/bid/stage/evaluation">评标定标</el-menu-item>
+        </template>
+
+        <template v-if="anyVisible(['bid-projects','bid-writing','bid-pricing','bid-materials']) || (isReviewer(state.user) && menuVisible('checklists'))">
+          <div class="nav-group">投标</div>
+          <el-menu-item v-if="menuVisible('bid-projects')" index="/workbench/bid">投标项目</el-menu-item>
+          <el-menu-item v-if="menuVisible('bid-writing')" index="/workbench/bid/writing">标书撰写</el-menu-item>
+          <el-menu-item v-if="menuVisible('bid-pricing')" index="/workbench/price-match">报价</el-menu-item>
+          <el-menu-item v-if="menuVisible('bid-materials')" index="/workbench/materials">企业资料</el-menu-item>
+          <el-menu-item v-if="isReviewer(state.user) && menuVisible('checklists')" index="/checklists">标注清单</el-menu-item>
+        </template>
+
+        <template v-if="anyVisible(['knowledge','agents','notice-sites'])">
+          <div class="nav-group">知识与助手</div>
+          <el-menu-item v-if="isAnalyst(state.user) && menuVisible('knowledge')" index="/knowledge">知识库</el-menu-item>
+          <el-menu-item v-if="menuVisible('agents')" index="/agents">数字员工</el-menu-item>
+          <el-menu-item v-if="menuVisible('notice-sites')" index="/notice-sites">公开公示</el-menu-item>
+        </template>
+
         <template v-if="isAdmin(state.user)">
           <div class="nav-group">系统管理</div>
-          <el-menu-item v-if="menuVisible('orgs')" index="/orgs">组织管理</el-menu-item>
-          <el-menu-item v-if="menuVisible('users')" index="/users">用户管理</el-menu-item>
-          <el-menu-item v-if="menuVisible('models')" index="/models">模型配置</el-menu-item>
+          <el-menu-item v-if="menuVisible('org-users')" index="/orgs">组织与用户</el-menu-item>
+          <el-menu-item v-if="menuVisible('model-usage')" index="/models">模型与用量</el-menu-item>
           <el-menu-item v-if="menuVisible('flow-templates')" index="/flow-templates">流程模板</el-menu-item>
-          <el-menu-item v-if="menuVisible('usage')" index="/usage">用量统计</el-menu-item>
-          <el-menu-item v-if="menuVisible('branding')" index="/branding">品牌设置</el-menu-item>
-          <el-menu-item index="/menu-admin">菜单管理</el-menu-item>
-          <el-menu-item v-if="menuVisible('audit')" index="/audit">审计日志</el-menu-item>
+          <el-menu-item v-if="menuVisible('system-settings')" index="/branding">系统设置</el-menu-item>
+          <el-menu-item v-if="menuVisible('hr-workbench')" index="/workbench/hr">人资工作台</el-menu-item>
         </template>
       </el-menu>
     </el-aside>

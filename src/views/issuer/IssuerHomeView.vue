@@ -69,10 +69,21 @@ onMounted(async () => {
         <el-table-column prop="unclosedCount" label="未闭环" width="90" />
       </el-table>
     </el-card>
+
+    <el-card style="margin-top: 16px">
+      <template #header>业务快捷入口</template>
+      <div class="quick-links">
+        <a class="quick-link" href="/workbench/tasks">分析任务（任务看板）</a>
+        <a class="quick-link" href="/workbench/approvals">审批待办</a>
+      </div>
+    </el-card>
   </div>
 </template>
 
 <style scoped>
 .num { font-size: 28px; font-weight: 700; }
 .warn { color: #f56c6c; }
+.quick-links { display: flex; gap: 12px; flex-wrap: wrap; }
+.quick-link { display: inline-flex; align-items: center; padding: 8px 14px; border: 1px solid #e2e7f0; border-radius: 10px; font-size: 13px; color: #0f1115; text-decoration: none; }
+.quick-link:hover { border-color: #0f1115; background: #f8f9fb; }
 </style>
